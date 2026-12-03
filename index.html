@@ -156,24 +156,49 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-wrap:balanc
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:800;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 0 var(--line)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip .star{width:14px;height:14px}
-.codegrid{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+.codegrid{display:grid;grid-template-columns:240px minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
 .panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;min-width:0}
 .panel h4{margin:0 0 8px;font-family:var(--f-display);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 #bpal{display:flex;flex-direction:column;gap:6px}
 #bpal .grp{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
-.blk{--c:#999;--cd:#777;background:var(--c);color:#fff;border-radius:12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--cd);user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;position:relative}
-.blk .brow{display:flex;align-items:center;gap:6px;padding:7px 10px;min-height:40px}
+.blk{--t:#EEF2F8;--i:#5A6684;background:#fff;color:var(--ink);border:1.5px solid #D3DDEA;border-radius:12px;font-weight:800;font-size:15px;box-shadow:0 2px 0 #D3DDEA;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;position:relative}
+.blk .brow{display:flex;align-items:center;gap:7px;padding:6px 9px;min-height:40px}
 .blk .bl{white-space:nowrap}
-.fld{border:0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;display:inline-flex;align-items:center;gap:4px;min-height:28px;min-width:34px;justify-content:center}
+.bico{width:24px;height:24px;border-radius:7px;background:var(--t);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bico svg{width:16px;height:16px;fill:none;stroke:var(--i);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fld{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:2px 9px;font-weight:800;display:inline-flex;align-items:center;gap:4px;min-height:28px;min-width:34px;justify-content:center}
+.fld:hover{border-color:var(--ink2)}
 .fld svg{width:18px;height:18px}
 #bpal .fld{pointer-events:none}
+#bpal .bl{white-space:normal;line-height:1.1}
+#bpal{max-height:72vh;overflow:auto;padding-right:4px}
 .blk.cont{padding-bottom:0}
-.blk .blist{margin-left:16px;min-height:30px;background:rgba(255,255,255,.22);border-radius:10px 0 0 10px;padding:4px 0 4px 4px;display:flex;flex-direction:column;gap:5px}
-.blk .bfoot{height:12px}
+.blk .blist{margin-left:14px;min-height:30px;background:#F4F7FB;border-left:3px solid var(--t);border-radius:8px 0 0 8px;padding:4px 0 4px 5px;display:flex;flex-direction:column;gap:5px}
+.blk .bfoot{height:10px}
 .blk.run{outline:4px solid var(--volt);outline-offset:2px}
 .blk.hl{animation:glow 1s infinite alternate}
-@keyframes glow{to{box-shadow:0 0 0 5px var(--volt),0 3px 0 var(--cd)}}
-.c-luz{--c:#F2A31B;--cd:#C47F06}.c-tempo{--c:#3E8EF7;--cd:#2468C9}.c-ctrl{--c:#8E6CEF;--cd:#6A4BC4}.c-motor{--c:#1FB39A;--cd:#148A76}.c-som{--c:#EC4D6A;--cd:#BE3550}.c-tela{--c:#E07A3F;--cd:#B65C29}.c-sensor{--c:#14A3C7;--cd:#0E7F9C}
+@keyframes glow{to{box-shadow:0 0 0 4px var(--volt),0 2px 0 #D3DDEA}}
+.c-luz{--t:#FFF1CC;--i:#A87300}.c-tempo{--t:#E3EEFF;--i:#2F6FD0}.c-ctrl{--t:#EEE8FF;--i:#6A4BC4}.c-motor{--t:#DDF5EF;--i:#148A76}.c-som{--t:#FFE3E8;--i:#BE3550}.c-tela{--t:#FFEADF;--i:#B65C29}.c-sensor{--t:#DDF4FA;--i:#0E7F9C}
+.fpop{position:fixed;z-index:95;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 34px -10px rgba(30,41,68,.4);padding:8px;animation:pop .15s;max-width:min(360px,94vw)}
+.popts{display:flex;flex-wrap:wrap;gap:6px}
+.popts button{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;min-width:44px;min-height:40px;padding:4px 8px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.popts button svg{width:24px;height:24px}
+.popts button small{font-size:10px;color:var(--ink2)}
+.popts button.on{border-color:var(--ink);background:#FFF6D8}
+.pgrid{display:grid;grid-template-columns:repeat(5,34px);gap:5px;padding:6px;background:var(--ink);border-radius:12px}
+.pgrid button{width:34px;height:34px;border:0;border-radius:7px;background:#33405E}
+.pgrid button.on{background:#FFB347}
+.pgrid button:hover{outline:2px solid #fff}
+.prow{display:flex;gap:6px;justify-content:space-between;margin-top:8px}
+.prow button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 12px;font-weight:800}
+.prow button.ok{background:var(--volt);border-color:var(--volt2)}
+.strip .fr{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:8px;padding:2px}
+.strip .fr small{font-weight:800;font-size:11px;color:var(--ink);background:#fff;border-radius:6px;padding:0 5px;font-variant-numeric:tabular-nums}
+.strip .fr.bad{outline:2.5px solid var(--bad)}
+.tnote{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#2F6FD0}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:3px;box-shadow:0 2px 0 var(--line);border:1.5px solid var(--line)}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font-weight:800;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:#fff}
 .prog{min-height:360px}
 .proghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .bcount{margin-left:auto;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px}
@@ -281,7 +306,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-wrap:balanc
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 
 @media (max-width:1100px){
-  .codegrid{grid-template-columns:180px minmax(0,1fr)}
+  .codegrid{grid-template-columns:230px minmax(0,1fr)}
   .stage{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media (max-width:760px){
@@ -422,7 +447,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-wrap:balanc
 
   <!-- MEMORY -->
   <section id="memory" hidden>
-    <div class="memhead"><span class="pill" id="memMoves">0 jogadas</span><span class="pill" id="memPairs">0/6</span><button class="ibtn" id="memNew">Embaralhar</button></div>
+    <div class="memhead" id="memhead"><span class="seg"><button data-mode="pic">Peça ↔ símbolo</button><button data-mode="same">Símbolos iguais</button></span><span class="seg"><button data-level="easy">Fácil</button><button data-level="hard">Difícil</button></span><span class="pill" id="memMoves">0 jogadas</span><span class="pill" id="memPairs">0/6</span><button class="ibtn" id="memNew">Embaralhar</button></div>
     <div class="memgrid" id="memgrid"></div>
   </section>
 </main>
@@ -495,7 +520,9 @@ const TYPES={
   res:{n:'Resistor',kind:'res'},
   sw:{n:'Interruptor',kind:'sw'},
   btn:{n:'Botão',kind:'btn'},
-  mat:{n:'Material',kind:'mat'}
+  mat:{n:'Material',kind:'mat'},
+  am:{n:'Amperímetro',kind:'am',R:.01},
+  vm:{n:'Voltímetro',kind:'vm'}
 };
 function terms(c){const d=DIRS[c.rot];return [[c.x,c.y],[c.x+2*d[0],c.y+2*d[1]]];}
 
@@ -507,9 +534,10 @@ function gauss(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;
 function simulate(comps,wires,over){
   over=over||{};const idx=new Map();
   const node=p=>{const k=p[0]+','+p[1];if(!idx.has(k))idx.set(k,idx.size);return idx.get(k);};
-  const br=[],leds=[],out={c:{},w:{},short:false};
+  const br=[],leds=[],vms=[],out={c:{},w:{},short:false};
   for(const c of comps){const [pa,pb]=terms(c),a=node(pa),b=node(pb),T=TYPES[c.type];
     if(T.kind==='bat')br.push({c,a,b,g:1/T.r,J:T.E/T.r});
+    else if(T.kind==='vm')vms.push({c,a,b});
     else if(T.kind==='led'){if(!c.burnt)leds.push({c,a,b,vf:LEDC[c.color].vf,on:false});}
     else if(T.R)br.push({c,a,b,g:1/T.R});
     else if(T.kind==='res')br.push({c,a,b,g:1/c.ohm});
@@ -535,14 +563,18 @@ function simulate(comps,wires,over){
       if(k==='lamp'){r.b=Math.max(0,Math.min(1,(Math.abs(I)-.03)/.25));r.on=r.b>.15;}
       if(k==='motor'){r.speed=Math.abs(I)>.03?Math.max(-2,Math.min(2,I/.3)):0;r.on=r.speed!==0;}
       if(k==='buzzer'){r.on=Math.abs(I)>.015;}
+      if(k==='am'){r.on=Math.abs(I)>.0005;}
       out.c[c.id]=r;}
   }
+  for(const m of vms)out.c[m.c.id]={V:V[m.a]-V[m.b],I:0};
   for(const l of leds){const I=l.on?(V[l.a]-V[l.b]-l.vf)*GL:0;out.c[l.c.id]={I,on:I>.0005,b:I>.0005?Math.min(1,.35+I/.025):0};}
   for(const c of comps)if(!out.c[c.id])out.c[c.id]={I:0,on:false,b:0,speed:0};
   return out;
 }
 
 /* ---------- component art (local coords, terminals at x=±50) ---------- */
+const fmtA=I=>{const a=Math.abs(I),sg=I<-.0005?'-':'';return a<1?sg+(a*1000).toFixed(0)+' mA':sg+a.toFixed(2).replace('.',',')+' A';};
+const fmtV=v=>(Math.abs(v)<.005?'0,00':v.toFixed(2).replace('.',','))+' V';
 const TX=(x,y,r,t,size=14,fill='#1E2944')=>`<g transform="translate(${x} ${y}) rotate(${-r})"><text font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${t}</text></g>`;
 function art(c,s,id){s=s||{};const r=(c.rot||0)*90;const T=TYPES[c.type];let h='';
   const legs=(x)=>`<path class="leg" d="M-50 0H${-x}M${x} 0H50"/>`;
@@ -574,6 +606,8 @@ function art(c,s,id){s=s||{};const r=(c.rot||0)*90;const T=TYPES[c.type];let h='
     else if(m===3)h+=`<circle r="14" fill="#F2C14E" stroke="#C9962A" stroke-width="2.5"/><circle r="9" fill="none" stroke="#C9962A" stroke-width="1.5"/>`+TX(0,0,r,'1',12,'#9b6f12');
     else h+=`<rect x="-18" y="-5" width="28" height="10" fill="#FFC93C" stroke="#C99A1B" stroke-width="1.5"/><path d="M10 -5L20 0L10 5Z" fill="#F0D6AE"/><path d="M16 -2L20 0L16 2Z" fill="#3A3F4B"/>`;
     h+=TX(0,26,r,MATS[m].n,12,'#5A6684');break;}
+  case'am':case'vm':{const isA=T.kind==='am';const val=isA?fmtA(s.I||0):fmtV(s.V||0);
+    h+=legs(30)+`<rect x="-32" y="-26" width="64" height="52" rx="10" fill="${isA?'#2C3A5E':'#3B2E5E'}"/><rect x="-26" y="-20" width="52" height="24" rx="5" fill="#D4EBD6"/>`+TX(0,-8,r,val,12,'#1E2944')+`<circle cx="0" cy="15" r="8" fill="#fff"/>`+TX(0,15,r,isA?'A':'V',12,isA?'#2C3A5E':'#3B2E5E')+TX(-46,-22,r,'+',16,'#E5484D')+TX(46,-22,r,'−',18,'#1E2944');break;}
   }
   return h;
 }
@@ -634,12 +668,13 @@ function update(){histTrack();
   render();buzz(!$('#lab').hidden&&L.comps.some(c=>c.type==='buzzer'&&L.sim.c[c.id].on));readout();missionCheck();
 }
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#boardwrap').appendChild(e);setTimeout(()=>e.remove(),2700);}
-const fmtA=I=>{const a=Math.abs(I);return a<1?(a*1000).toFixed(0)+' mA':a.toFixed(2).replace('.',',')+' A';};
+
 function readout(){const c=L.sel&&byId(L.sel);const el=$('#readout');if(!c){el.innerHTML='Toque numa peça para medir';return;}
   const s=L.sim.c[c.id]||{I:0};const T=TYPES[c.type];let ex='';
   if(T.kind==='led')ex=c.burnt?' · queimado':(s.on?' · aceso':' · apagado');
   if(T.kind==='motor')ex=s.speed>0?' · ↻':s.speed<0?' · ↺':' · parado';
   if(T.kind==='bat')ex=s.short?' · curto!':'';
+  if(T.kind==='vm'){el.innerHTML=`<b>Voltímetro</b> tensão ${fmtV(s.V||0)}`;return;}
   el.innerHTML=`${mini(c.type,{color:c.color,ohm:c.ohm,m:c.m,closed:c.closed})} <b>${T.kind==='led'?'LED '+LEDC[c.color].n:T.kind==='res'?(c.ohm>=1000?'1 kΩ':c.ohm+' Ω'):T.n}</b> corrente ${fmtA(s.I||0)}${ex}`;
   const sv=el.querySelector('svg');if(sv){sv.style.width='40px';sv.style.height='28px';}}
 
@@ -707,7 +742,7 @@ function toolAct(a){const c=L.sel&&byId(L.sel);
 
 
 /* palette */
-const PAL_ALL=[{type:'bat3'},{type:'bat9'},{type:'led',color:'R'},{type:'led',color:'G'},{type:'led',color:'B'},{type:'led',color:'Y'},{type:'lamp'},{type:'motor'},{type:'buzzer'},{type:'res',ohm:220},{type:'sw'},{type:'btn'},{type:'mat',m:1}];
+const PAL_ALL=[{type:'bat3'},{type:'bat9'},{type:'led',color:'R'},{type:'led',color:'G'},{type:'led',color:'B'},{type:'led',color:'Y'},{type:'lamp'},{type:'motor'},{type:'buzzer'},{type:'res',ohm:220},{type:'sw'},{type:'btn'},{type:'mat',m:1},{type:'vm'},{type:'am'}];
 function palName(p){return p.type==='led'?'LED '+LEDC[p.color].n:TYPES[p.type].n;}
 function renderPal(items){const el=$('#pal');el.classList.toggle('empty',!items.length);$('#labgrid').classList.toggle('nopal',!items.length);
   el.innerHTML=items.map((p,i)=>`<div class="pi" data-i="${i}" role="button" tabindex="0">${mini(p.type,Object.assign({closed:p.type==='sw'},p),{on:true,b:p.type==='led'?.8:0})}<span>${palName(p)}</span></div>`).join('')+(items.length?'<div class="phint">toque ou arraste</div>':'');
@@ -776,6 +811,16 @@ const MISSIONS=[
   comps:[['bat3',2,3,1,{fixed:1}],['lamp',13,3,1,{fixed:1}],['sw',3,7,0,{label:'A'}],['sw',9,7,0,{label:'B'}]],wires:[[2,5,13,5,1]],pal:[],
   tt:ttRows(['A','B'],[[[true,true],true],[[true,false],true],[[false,true],true],[[false,false],false]],'lamp'),
   hints:[{t:'Dê dois caminhos para a energia: um por A, outro por B.',ids:['A','B']},{t:'Coloque A e B lado a lado (em paralelo) entre a pilha e a lâmpada.',pts:[[2,3],[13,3]]}]},
+ {t:'Meça a bateria',tip:'Use o voltímetro para descobrir quantos volts a bateria tem.',icon:['vm',{},{V:9}],
+  comps:[['bat9',4,3,1,{fixed:1}],['vm',8,7,0,{}]],wires:[],pal:[],
+  goal:x=>`<span class="gl">meta</span>${mini('vm',{},{V:9})}`,
+  check:x=>({ok:x.of('vm').some(c=>x.s.c[c.id].V>8)}),
+  hints:[{t:'O voltímetro mede ao lado da peça: uma ponta em cada lado.',ids:['vm']},{t:'Ligue o + vermelho do voltímetro no + da bateria, e o − no −.',pts:[[4,3],[4,5]]},{t:'Se aparecer número negativo, as pontas estão trocadas. Use ⇄!',ids:['vm']}]},
+ {t:'Meça a corrente',tip:'Use o amperímetro para ver quanta corrente passa na lâmpada.',icon:['am',{},{I:.28}],
+  comps:[['bat3',3,3,1,{fixed:1}],['lamp',12,3,1,{fixed:1}],['am',6,7,0,{}]],wires:[[3,5,12,5,1]],pal:[],
+  goal:x=>`<span class="gl">meta</span>${mini('lamp',{},{b:1})}<b>+</b>${mini('am',{},{I:.28})}`,
+  check:x=>({ok:x.of('lamp').every(c=>x.s.c[c.id].b>.3)&&x.of('am').some(c=>Math.abs(x.s.c[c.id].I)>.2&&Math.abs(x.s.c[c.id].I)<1)}),
+  hints:[{t:'O amperímetro fica NO caminho da corrente, como se fosse um pedaço de fio.',ids:['am']},{t:'Pilha → amperímetro → lâmpada. Não ligue ele direto na pilha: é curto-circuito!',pts:[[3,3],[12,3]]}]},
 ];
 function ctx(){return {s:L.sim,comps:L.comps,of:t=>L.comps.filter(c=>c.type===t),run:o=>simulate(L.comps,L.wires,o)};}
 function ttEval(m,x){const ins=m.tt.ins.map(l=>L.comps.find(c=>c.label===l||(l==='sw'&&c.type==='sw')||(l==='btn'&&c.type==='btn')));
@@ -814,49 +859,89 @@ $('#demoBtn').onclick=()=>startLab(true);
 /* =====================================================================
    BLOCK CODING
    ===================================================================== */
-const MAT={smile:'.....|.X.X.|.....|X...X|.XXX.',heart:'.X.X.|XXXXX|XXXXX|.XXX.|..X..',sun:'X.X.X|.XXX.|XXXXX|.XXX.|X.X.X',arrow:'..X..|.XXX.|X.X.X|..X..|..X..',x:'X...X|.X.X.|..X..|.X.X.|X...X',check:'.....|....X|...X.|X.X..|.X...'};
+const MAT={smile:'.....|.X.X.|.....|X...X|.XXX.',heart:'.X.X.|XXXXX|XXXXX|.XXX.|..X..',sun:'X.X.X|.XXX.|XXXXX|.XXX.|X.X.X',arrow:'..X..|.XXX.|X.X.X|..X..|..X..',x:'X...X|.X.X.|..X..|.X.X.|X...X',check:'.....|....X|...X.|X.X..|.X...',casa:'..X..|.XXX.|XXXXX|.X.X.|.XXX.',estrela:'..X..|XXXXX|.XXX.|.X.X.|X...X',nota:'..XX.|..X.X|..X..|XXX..|XXX..'};
+const DIG=['XXX|X.X|X.X|X.X|XXX','.X.|XX.|.X.|.X.|XXX','XXX|..X|XXX|X..|XXX','XXX|..X|XXX|..X|XXX','X.X|X.X|XXX|..X|..X','XXX|X..|XXX|..X|XXX','XXX|X..|XXX|X.X|XXX','XXX|..X|..X|.X.|.X.','XXX|X.X|XXX|X.X|XXX','XXX|X.X|XXX|..X|XXX'];
+const bitsOf=pat=>pat.replace(/\|/g,'').split('').map(c=>c==='X'?1:0).join('');
+const digBits=d=>DIG[d].split('|').map(r=>'.'+r+'.').join('|');
+const EMPTY25='0'.repeat(25);
 const NOTES={'Dó':262,'Ré':294,'Mi':330,'Fá':349,'Sol':392,'Lá':440,'Si':494,'Dó²':523};
+const SHOWN={smile:'sorriso',heart:'coração',sun:'sol',arrow:'seta',x:'xis',check:'certo',casa:'casa',estrela:'estrela',nota:'nota'};
 const BDEF={
   on:{cat:'luz',l:'acender',o:['R','Y','G']},
   off:{cat:'luz',l:'apagar',o:['R','Y','G']},
-  wait:{cat:'tempo',l:'esperar',o:[.5,1,2]},
+  tog:{cat:'luz',l:'alternar',o:['R','Y','G']},
+  alloff:{cat:'luz',l:'apagar todos'},
+  wait:{cat:'tempo',l:'esperar',o:[.5,1,2,3]},
   rep:{cat:'ctrl',l:'repetir',o:[2,3,4,5,6,8,10],body:1},
   forever:{cat:'ctrl',l:'sempre',body:1},
-  ifbtn:{cat:'sensor',l:'se botão',body:1},
-  waitbtn:{cat:'sensor',l:'esperar botão'},
+  waitbtn:{cat:'sensor',l:'esperar botão A'},
+  ifbtn:{cat:'sensor',l:'se botão A apertado',body:1},
+  until:{cat:'sensor',l:'repetir até botão A',body:1},
   motor:{cat:'motor',l:'motor',o:['cw','ccw','stop']},
   note:{cat:'som',l:'tocar',o:Object.keys(NOTES)},
   show:{cat:'tela',l:'mostrar',o:Object.keys(MAT)},
+  draw:{cat:'tela',l:'desenhar',kind:'draw'},
+  num:{cat:'tela',l:'mostrar número',o:[0,1,2,3,4,5,6,7,8,9]},
+  pton:{cat:'tela',l:'acender ponto',kind:'pt'},
+  ptoff:{cat:'tela',l:'apagar ponto',kind:'pt'},
+  shift:{cat:'tela',l:'mover desenho',o:['L','R','U','D']},
   clear:{cat:'tela',l:'limpar tela'}
 };
-const CATN={luz:'Luz',tempo:'Tempo',ctrl:'Repetição',sensor:'Botão',motor:'Motor',som:'Som',tela:'Tela'};
-const PALB=[['on',0],['off',0],['wait',1],['rep',1],['forever',0],['waitbtn',0],['ifbtn',0],['motor',0],['note',0],['show',0],['clear',0]];
-let bid=1;const B=(op,v=0,body)=>({id:'b'+(bid++),op,v,body:BDEF[op].body?(body||[]):undefined});
-function matSVG(name,on='#E07A3F',off='#EAD9CC'){const rows=MAT[name].split('|');let h='';rows.forEach((r,y)=>[...r].forEach((ch,x)=>h+=`<rect x="${x*5}" y="${y*5}" width="4" height="4" rx="1" fill="${ch==='X'?on:off}"/>`));return `<svg viewBox="-1 -1 26 26">${h}</svg>`;}
-function fieldView(b){const d=BDEF[b.op],v=d.o[b.v];
-  if(b.op==='on'||b.op==='off')return `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="${LEDC[v].c}" stroke="${LEDC[v].d}" stroke-width="2"/></svg>`;
+const CATN={luz:'Luz',tempo:'Tempo',ctrl:'Repetição',sensor:'Botão A',motor:'Motor',som:'Som',tela:'Tela'};
+const CATI={luz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',tempo:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',ctrl:'<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4"/>',sensor:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',motor:'<circle cx="12" cy="12" r="2"/><path d="M12 10C12 5 16 3 18 5M14 12c5 0 7 4 5 6M12 14c0 5-4 7-6 5M10 12c-5 0-7-4-5-6"/>',som:'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>',tela:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'};
+const DRAW0=bitsOf(MAT.heart);
+const PALB=[['on',0],['off',0],['tog',0],['alloff'],['wait',1],['rep',1],['forever'],['waitbtn'],['ifbtn'],['until'],['motor',0],['note',0],['show',0],['draw'],['num',3],['pton'],['ptoff'],['shift',1],['clear']];
+let bid=1;
+function defV(op){const d=BDEF[op];return d.kind==='draw'?DRAW0:d.kind==='pt'?12:0;}
+const B=(op,v,body)=>({id:'b'+(bid++),op,v:v===undefined?defV(op):v,body:BDEF[op].body?(body||[]):undefined});
+function bitsSVG(bits,on='#1E2944',off='#E3E9F2'){let h='';for(let i=0;i<25;i++)h+=`<rect x="${(i%5)*5}" y="${Math.floor(i/5)*5}" width="4" height="4" rx="1" fill="${bits[i]==='1'?on:off}"/>`;return `<svg viewBox="-1 -1 26 26">${h}</svg>`;}
+function fieldView(b){const d=BDEF[b.op];
+  if(d.kind==='draw')return bitsSVG(b.v);
+  if(d.kind==='pt'){const s=EMPTY25.split('');s[b.v]='1';return bitsSVG(s.join(''),'#E07A3F');}
+  const v=d.o[b.v];
+  if(b.op==='on'||b.op==='off'||b.op==='tog')return `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="${LEDC[v].c}" stroke="${LEDC[v].d}" stroke-width="2"/></svg>`;
   if(b.op==='wait')return String(v).replace('.',',')+' s';
   if(b.op==='rep')return v+'×';
   if(b.op==='motor')return v==='cw'?'↻':v==='ccw'?'↺':'■';
-  if(b.op==='show')return matSVG(v);
-  return v;}
-function blkHTML(b,pal){const d=BDEF[b.op];let h=`<div class="blk c-${d.cat}${d.body?' cont':''}" ${pal?`data-op="${b.op}" data-v="${b.v}"`:`data-id="${b.id}"`}><div class="brow"><span class="bl">${d.l}</span>${d.o?`<button class="fld" ${pal?'tabindex="-1"':`data-fid="${b.id}"`}>${fieldView(b)}</button>`:''}${b.op==='ifbtn'?'<span class="fld" style="pointer-events:none">A</span>':''}</div>`;
+  if(b.op==='shift')return {L:'←',R:'→',U:'↑',D:'↓'}[v];
+  if(b.op==='show')return bitsSVG(bitsOf(MAT[v]));
+  return String(v);}
+const hasF=d=>!!(d.o||d.kind);
+function blkHTML(b,pal){const d=BDEF[b.op];let h=`<div class="blk c-${d.cat}${d.body?' cont':''}" ${pal?`data-op="${b.op}"${b.v!==undefined?` data-v="${b.v}"`:''}`:`data-id="${b.id}"`}><div class="brow"><span class="bico"><svg viewBox="0 0 24 24">${CATI[d.cat]}</svg></span><span class="bl">${d.l}</span>${hasF(d)?`<button class="fld" ${pal?'tabindex="-1"':`data-fid="${b.id}"`}>${fieldView(b)}</button>`:''}</div>`;
   if(d.body)h+=`<div class="blist" data-list="${pal?'':b.id}">${pal?'':b.body.map(x=>blkHTML(x)).join('')}</div><div class="bfoot"></div>`;return h+'</div>';}
-const C={prog:[],running:false,stop:false,ch:-1,hints:0,demo:false,trace:null,S:null,btnFlag:false,btnDown:false,ang:0,hlOps:[]};
-function renderBPal(){let h='',cat='';for(const [op,v] of PALB){const d=BDEF[op];if(d.cat!==cat){cat=d.cat;h+=`<div class="grp">${CATN[cat]}</div>`;}const b={op,v,body:d.body?[]:undefined};h+=blkHTML(b,true).replace('class="blk','class="blk'+(C.hlOps.includes(op)?' hl':''));}$('#bpal').innerHTML=h;}
+const C={prog:[],running:false,stop:false,ch:-1,hints:0,demo:false,trace:null,S:null,btnFlag:false,btnDown:false,hlOps:[]};
+function renderBPal(){let h='',cat='';for(const [op,v] of PALB){const d=BDEF[op];if(d.cat!==cat){cat=d.cat;h+=`<div class="grp">${CATN[cat]}</div>`;}const b={op,v:v===undefined?defV(op):v,body:d.body?[]:undefined};h+=blkHTML(b,true).replace('class="blk','class="blk'+(C.hlOps.includes(op)?' hl':''));}$('#bpal').innerHTML=h;}
 function findList(id,list=C.prog){if(id==='root')return C.prog;for(const b of list){if(b.body){if(b.id===id)return b.body;const r=findList(id,b.body);if(r)return r;}}return null;}
 function removeB(id,list=C.prog){const i=list.findIndex(b=>b.id===id);if(i>=0)return list.splice(i,1)[0];for(const b of list)if(b.body){const r=removeB(id,b.body);if(r)return r;}return null;}
 function findB(id,list=C.prog){for(const b of list){if(b.id===id)return b;if(b.body){const r=findB(id,b.body);if(r)return r;}}return null;}
 const countB=(list=C.prog)=>list.reduce((n,b)=>n+1+(b.body?countB(b.body):0),0);
-function renderProg(){$('#rootlist').innerHTML=C.prog.length?C.prog.map(b=>blkHTML(b)).join(''):'<div class="emptyprog">↖ Arraste blocos para cá</div>';
-  const ch=CH[C.ch];const n=countB();const bc=$('#bcount');if(ch&&ch.max){bc.innerHTML=`<svg viewBox="0 0 20 20" width="18" height="18"><rect x="2" y="5" width="16" height="10" rx="3" fill="currentColor"/></svg>${n} / ${ch.max}`;bc.classList.toggle('over',n>ch.max);}else{bc.textContent=n?n+' blocos':'';bc.classList.remove('over');}}
-$('#rootlist').addEventListener('click',e=>{const f=e.target.closest('.fld[data-fid]');if(!f||C.running)return;const b=findB(f.dataset.fid);const d=BDEF[b.op];b.v=(b.v+1)%d.o.length;sfx('click');if(b.op==='note')playNote(d.o[b.v]);renderProg();});
+function renderProg(){closePop();$('#rootlist').innerHTML=C.prog.length?C.prog.map(b=>blkHTML(b)).join(''):'<div class="emptyprog">↖ Arraste blocos para cá</div>';
+  const ch=CH[C.ch];const n=countB();const bc=$('#bcount');if(ch&&ch.max){bc.innerHTML=`${n} / ${ch.max} blocos`;bc.classList.toggle('over',n>ch.max);}else{bc.textContent=n?n+' blocos':'';bc.classList.remove('over');}}
+
+/* field popover */
+let fpop=null;
+function closePop(){if(fpop){fpop.remove();fpop=null;}}
+function openPop(fld,b){closePop();const d=BDEF[b.op];const p=document.createElement('div');p.className='fpop';
+  if(d.kind==='pt'){p.innerHTML=`<div class="pgrid">${[...Array(25)].map((_,i)=>`<button data-i="${i}" class="${i===b.v?'on':''}" aria-label="ponto ${i%5+1},${Math.floor(i/5)+1}"></button>`).join('')}</div>`;
+    p.onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;b.v=+t.dataset.i;sfx('click');renderProg();};}
+  else if(d.kind==='draw'){const bits=b.v.split('');p.innerHTML=`<div class="pgrid draw">${bits.map((v,i)=>`<button data-i="${i}" class="${v==='1'?'on':''}"></button>`).join('')}</div><div class="prow"><button data-a="clr">Limpar</button><button data-a="ok" class="ok">Pronto</button></div>`;
+    p.onclick=e=>{const t=e.target.closest('[data-i]');if(t){const i=+t.dataset.i;bits[i]=bits[i]==='1'?'0':'1';t.classList.toggle('on');b.v=bits.join('');fld.innerHTML=fieldView(b);sfx('click');return;}
+      const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='clr'){bits.fill('0');b.v=EMPTY25;p.querySelectorAll('[data-i]').forEach(x=>x.classList.remove('on'));fld.innerHTML=fieldView(b);}else renderProg();};}
+  else{p.innerHTML=`<div class="popts">${d.o.map((v,i)=>`<button data-i="${i}" class="${i===b.v?'on':''}">${fieldView({op:b.op,v:i})}${b.op==='show'?`<small>${SHOWN[v]}</small>`:''}</button>`).join('')}</div>`;
+    p.onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;b.v=+t.dataset.i;sfx('click');if(b.op==='note')playNote(d.o[b.v]);renderProg();};}
+  document.body.appendChild(p);const r=fld.getBoundingClientRect(),pr=p.getBoundingClientRect();
+  p.style.left=Math.max(8,Math.min(r.left,innerWidth-pr.width-8))+'px';let top=r.bottom+6;if(top+pr.height>innerHeight-8)top=Math.max(8,r.top-pr.height-6);p.style.top=top+'px';fpop=p;}
+document.addEventListener('pointerdown',e=>{if(fpop&&!e.target.closest('.fpop')&&!e.target.closest('.fld[data-fid]')){if(fpop.querySelector('.draw'))renderProg();else closePop();}},true);
+$('#rootlist').addEventListener('click',e=>{const f=e.target.closest('.fld[data-fid]');if(!f||C.running)return;const b=findB(f.dataset.fid);if(fpop&&fpop._for===b.id){renderProg();return;}openPop(f,b);if(fpop)fpop._for=b.id;});
+
+/* drag blocks */
 let bd=null;const ph=document.createElement('div');ph.className='ph';
-document.addEventListener('pointerdown',e=>{if(C.running)return;if(e.target.closest('.fld[data-fid]'))return;const blk=e.target.closest('.blk');if(!blk)return;
-  if(blk.closest('#bpal'))bd={src:'pal',op:blk.dataset.op,v:+blk.dataset.v,sx:e.clientX,sy:e.clientY};
+document.addEventListener('pointerdown',e=>{if(C.running)return;if(e.target.closest('.fld[data-fid]')||e.target.closest('.fpop'))return;const blk=e.target.closest('.blk');if(!blk)return;
+  if(blk.closest('#bpal'))bd={src:'pal',op:blk.dataset.op,v:blk.dataset.v,sx:e.clientX,sy:e.clientY};
   else if(blk.closest('#prog'))bd={src:'prog',id:blk.dataset.id,sx:e.clientX,sy:e.clientY};else return;e.preventDefault();});
+const palV=d=>d.v===undefined?undefined:(BDEF[d.op].kind==='draw'?d.v:+d.v);
 document.addEventListener('pointermove',e=>{if(!bd)return;
-  if(!bd.started){if(Math.hypot(e.clientX-bd.sx,e.clientY-bd.sy)<6)return;bd.started=true;bd.b=bd.src==='pal'?B(bd.op,bd.v):removeB(bd.id);if(bd.src==='prog')renderProg();
+  if(!bd.started){if(Math.hypot(e.clientX-bd.sx,e.clientY-bd.sy)<6)return;bd.started=true;closePop();bd.b=bd.src==='pal'?B(bd.op,palV(bd)):removeB(bd.id);if(bd.src==='prog')renderProg();
     const f=document.createElement('div');f.className='blk-float';f.innerHTML=blkHTML(bd.b);document.body.appendChild(f);bd.f=f;sfx('click');}
   bd.f.style.left=(e.clientX-30)+'px';bd.f.style.top=(e.clientY-20)+'px';
   const el=document.elementFromPoint(e.clientX,e.clientY);let list=el&&el.closest('.blist');if(list&&list.closest('#bpal'))list=null;if(!list&&el&&el.closest('#prog'))list=$('#rootlist');
@@ -864,109 +949,139 @@ document.addEventListener('pointermove',e=>{if(!bd)return;
   const kids=[...list.children].filter(k=>k.classList.contains('blk'));let idx=kids.length;for(let i=0;i<kids.length;i++){const r=kids[i].getBoundingClientRect();if(e.clientY<r.top+Math.min(r.height/2,24)){idx=i;break;}}
   const emp=list.querySelector(':scope > .emptyprog');if(emp)emp.remove();list.insertBefore(ph,kids[idx]||null);bd.list=list.dataset.list;bd.idx=idx;});
 document.addEventListener('pointerup',()=>{if(!bd)return;const d=bd;bd=null;ph.remove();
-  if(!d.started){if(d.src==='pal'){C.prog.push(B(d.op,d.v));sfx('place');renderProg();}return;}
+  if(!d.started){if(d.src==='pal'){C.prog.push(B(d.op,palV(d)));sfx('place');renderProg();}return;}
   d.f.remove();if(d.list){const arr=findList(d.list);if(arr){arr.splice(d.idx,0,d.b);sfx('place');}}else sfx('del');renderProg();});
 
 /* placa */
-function placaInit(){const s=$('#placa');let h=`<rect x="4" y="4" width="372" height="252" rx="22" fill="#D9F2EC" stroke="#9FD8CB" stroke-width="3"/>
-  <path d="M40 92V140H120M80 92V150H128M120 92V160H128M300 112V150H260M300 200H260M74 200H128" stroke="#E0A16E" stroke-width="3" fill="none" opacity=".7"/>
-  <circle cx="18" cy="18" r="5" fill="#fff" stroke="#9FD8CB" stroke-width="2"/><circle cx="362" cy="18" r="5" fill="#fff" stroke="#9FD8CB" stroke-width="2"/><circle cx="18" cy="242" r="5" fill="#fff" stroke="#9FD8CB" stroke-width="2"/><circle cx="362" cy="242" r="5" fill="#fff" stroke="#9FD8CB" stroke-width="2"/>`;
+function placaInit(){const s=$('#placa');let h=`<rect x="4" y="4" width="372" height="252" rx="22" fill="#E4F2EE" stroke="#B5DCD2" stroke-width="3"/>
+  <path d="M40 92V140H120M80 92V150H128M120 92V160H128M300 112V150H260M300 200H260M74 200H128" stroke="#E0A16E" stroke-width="3" fill="none" opacity=".6"/>
+  ${[[18,18],[362,18],[18,242],[362,242]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#B5DCD2" stroke-width="2"/>`).join('')}`;
   ['R','Y','G'].forEach((k,i)=>{const x=40+i*40;h+=`<circle cx="${x}" cy="62" r="34" fill="url(#${LEDC[k].g})" id="pg_${k}" opacity="0"/><circle cx="${x}" cy="62" r="14" fill="${LEDC[k].c}" stroke="${LEDC[k].d}" stroke-width="2.5" id="pl_${k}" fill-opacity=".35"/><ellipse cx="${x-5}" cy="56" rx="4" ry="2.5" fill="#fff" opacity=".8"/>`;});
-  h+=`<rect x="128" y="96" width="124" height="124" rx="14" fill="#1E2944"/>`;for(let y=0;y<5;y++)for(let x=0;x<5;x++)h+=`<rect id="px_${x}_${y}" x="${138+x*22}" y="${106+y*22}" width="17" height="17" rx="4" fill="#33405E"/>`;
-  h+=`<circle cx="300" cy="72" r="38" fill="#fff" stroke="#9FD8CB" stroke-width="3"/><g id="pfan" transform="translate(300 72)">${[0,90,180,270].map(a=>`<path d="M0 0C6 -12 24 -16 30 -4C20 2 8 3 0 0Z" fill="#1FB39A" stroke="#148A76" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}</g><circle cx="300" cy="72" r="6" fill="#1E2944"/>
+  h+=`<rect x="128" y="96" width="124" height="124" rx="14" fill="#1E2944"/>`;for(let y=0;y<5;y++)for(let x=0;x<5;x++)h+=`<rect id="px_${y*5+x}" x="${138+x*22}" y="${106+y*22}" width="17" height="17" rx="4" fill="#33405E"/>`;
+  h+=`<circle cx="300" cy="72" r="38" fill="#fff" stroke="#B5DCD2" stroke-width="3"/><g id="pfan" transform="translate(300 72)">${[0,90,180,270].map(a=>`<path d="M0 0C6 -12 24 -16 30 -4C20 2 8 3 0 0Z" fill="#1FB39A" stroke="#148A76" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}</g><circle cx="300" cy="72" r="6" fill="#1E2944"/>
   <g id="pbuzz"><circle cx="300" cy="190" r="26" fill="#2A3042"/><circle cx="300" cy="190" r="7" fill="#0E1119"/><path class="waves" d="M332 172q10 18 0 36M342 162q16 28 0 56" stroke="#EC4D6A" stroke-width="4" fill="none" stroke-linecap="round"/></g>
   <text id="pnote" x="300" y="148" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#EC4D6A"></text>
-  <g id="pbtn" style="cursor:pointer"><rect x="40" y="170" width="68" height="60" rx="12" fill="#fff" stroke="#9FD8CB" stroke-width="3"/><circle id="pbtnc" cx="74" cy="200" r="20" fill="#EC4D6A" stroke="#9E2239" stroke-width="3"/><text x="74" y="201" text-anchor="middle" dominant-baseline="central" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#fff" pointer-events="none">A</text></g>`;
+  <text id="ptime" x="190" y="244" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#5A6684"></text>
+  <g id="pbtn" style="cursor:pointer"><rect x="40" y="170" width="68" height="60" rx="12" fill="#fff" stroke="#B5DCD2" stroke-width="3"/><circle id="pbtnc" cx="74" cy="200" r="20" fill="#EC4D6A" stroke="#9E2239" stroke-width="3"/><text x="74" y="201" text-anchor="middle" dominant-baseline="central" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#fff" pointer-events="none">A</text></g>`;
   s.innerHTML=h;
   const pb=$('#pbtn');pb.addEventListener('pointerdown',e=>{e.preventDefault();C.btnDown=true;C.btnFlag=true;$('#pbtnc').setAttribute('r',16);sfx('click');if(C.trace&&C.running&&!C.demo)C.trace.ev.push({t:'btn'});});
   const up=()=>{C.btnDown=false;$('#pbtnc').setAttribute('r',20);};pb.addEventListener('pointerup',up);pb.addEventListener('pointerleave',up);}
-const S0=()=>({leds:{R:0,Y:0,G:0},motor:'stop',scr:''});
+const S0=()=>({leds:{R:0,Y:0,G:0},motor:'stop',px:EMPTY25.split('').map(Number)});
 function placaDraw(){const S=C.S;['R','Y','G'].forEach(k=>{$('#pl_'+k).setAttribute('fill-opacity',S.leds[k]?1:.35);$('#pg_'+k).setAttribute('opacity',S.leds[k]?1:0);});
-  const rows=S.scr?MAT[S.scr].split('|'):null;for(let y=0;y<5;y++)for(let x=0;x<5;x++)$(`#px_${x}_${y}`).setAttribute('fill',rows&&rows[y][x]==='X'?'#FFB347':'#33405E');}
+  for(let i=0;i<25;i++)$('#px_'+i).setAttribute('fill',S.px[i]?'#FFB347':'#33405E');}
 function playNote(n){tone(NOTES[n],.35,'triangle',.2);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 class Stop extends Error{}
-function snap2(){const S=C.S;const f={leds:['R','Y','G'].filter(k=>S.leds[k]).join(''),motor:S.motor,scr:S.scr};C.trace.frames.push(f);C.trace.ev.push(Object.assign({t:'frame'},f));}
+function pushFrame(d){const S=C.S;const f={leds:['R','Y','G'].filter(k=>S.leds[k]).join(''),motor:S.motor,scr:S.px.join(''),d};C.trace.frames.push(f);C.trace.ev.push(Object.assign({t:'frame'},f));C.vt+=isFinite(d)?d:0;}
 async function step(ms){if(C.stop)throw new Stop();await sleep(ms);if(C.stop)throw new Stop();}
-async function exec(list){for(const b of list){if(C.stop)throw new Stop();if(C.steps++>5000)throw new Stop();
+function shiftPx(px,dir){const n=new Array(25);for(let y=0;y<5;y++)for(let x=0;x<5;x++){let sx=x,sy=y;if(dir==='L')sx=(x+1)%5;if(dir==='R')sx=(x+4)%5;if(dir==='U')sy=(y+1)%5;if(dir==='D')sy=(y+4)%5;n[y*5+x]=px[sy*5+sx];}return n;}
+async function exec(list){for(const b of list){if(C.stop)throw new Stop();if(C.steps++>8000)throw new Stop();
   $$('.blk.run').forEach(e=>e.classList.remove('run'));const el=document.querySelector(`#rootlist .blk[data-id="${b.id}"]`);if(el)el.classList.add('run');
-  const v=BDEF[b.op].o?BDEF[b.op].o[b.v]:null;
+  const d=BDEF[b.op],v=d.o?d.o[b.v]:b.v;const S=C.S;
   switch(b.op){
-    case'on':C.S.leds[v]=1;placaDraw();await step(220);break;
-    case'off':C.S.leds[v]=0;placaDraw();await step(220);break;
-    case'wait':snap2();await step(v*1000);break;
+    case'on':S.leds[v]=1;placaDraw();await step(200);break;
+    case'off':S.leds[v]=0;placaDraw();await step(200);break;
+    case'tog':S.leds[v]^=1;placaDraw();await step(200);break;
+    case'alloff':S.leds={R:0,Y:0,G:0};placaDraw();await step(200);break;
+    case'wait':pushFrame(v);$('#ptime').textContent='esperando '+String(v).replace('.',',')+' s';await step(v*1000);$('#ptime').textContent='';break;
     case'rep':for(let i=0;i<v;i++){await exec(b.body);await step(10);}break;
     case'forever':while(true){await exec(b.body);await step(b.body.length?10:200);}
+    case'until':C.btnFlag=false;do{await exec(b.body);await step(20);}while(!C.btnFlag);C.btnFlag=false;break;
     case'ifbtn':if(C.btnDown)await exec(b.body);else await step(30);break;
-    case'waitbtn':C.btnFlag=false;while(!C.btnFlag)await step(30);C.btnFlag=false;if(C.demo)C.trace.ev.push({t:'btn'});break;
-    case'motor':C.S.motor=v;await step(220);break;
+    case'waitbtn':C.btnFlag=false;$('#ptime').textContent='aperte o botão A';while(!C.btnFlag)await step(30);$('#ptime').textContent='';C.btnFlag=false;if(C.demo)C.trace.ev.push({t:'btn'});break;
+    case'motor':S.motor=v;await step(200);break;
     case'note':playNote(v);C.trace.notes.push(v);C.trace.ev.push({t:'note',n:v});$('#pnote').textContent=v;$('#pbuzz').classList.add('on');await step(420);$('#pbuzz').classList.remove('on');$('#pnote').textContent='';break;
-    case'show':C.S.scr=v;placaDraw();await step(220);break;
-    case'clear':C.S.scr='';placaDraw();await step(220);break;
+    case'show':S.px=bitsOf(MAT[v]).split('').map(Number);placaDraw();await step(200);break;
+    case'num':S.px=bitsOf(digBits(v)).split('').map(Number);placaDraw();await step(200);break;
+    case'draw':S.px=b.v.split('').map(Number);placaDraw();await step(200);break;
+    case'pton':S.px[b.v]=1;placaDraw();await step(200);break;
+    case'ptoff':S.px[b.v]=0;placaDraw();await step(200);break;
+    case'shift':S.px=shiftPx(S.px,v);placaDraw();await step(200);break;
+    case'clear':S.px=EMPTY25.split('').map(Number);placaDraw();await step(200);break;
   }}}
-async function runProgram(prog,demo){if(C.running)return;C.running=true;C.stop=false;C.demo=demo;C.steps=0;C.S=S0();placaDraw();C.trace={frames:[],notes:[],ev:[]};
+async function runProgram(prog,demo){if(C.running)return;closePop();C.running=true;C.stop=false;C.demo=demo;C.steps=0;C.vt=0;C.S=S0();placaDraw();C.trace={frames:[],notes:[],ev:[]};
   $('#runBtn').disabled=true;$('#stopBtn').disabled=false;$('#seeBtn').disabled=true;let stopped=false;
   if(demo){$('#cBubble').textContent='Olhe a placa! É isso que o seu programa deve fazer.';setMood('cMascot','wow');}
   if(demo&&CH[C.ch]&&CH[C.ch].demoBtn){setTimeout(()=>{if(C.running){C.btnFlag=true;C.btnDown=true;setTimeout(()=>C.btnDown=false,300);const c=$('#pbtnc');c.setAttribute('r',16);setTimeout(()=>c.setAttribute('r',20),300);}},1600);}
-  try{const realProg=prog;if(demo){const tmp=C.prog;C.prog=realProg;await exec(realProg);C.prog=tmp;}else await exec(prog);snap2();await sleep(300);}catch(e){if(!(e instanceof Stop))console.error(e);stopped=true;}
-  $$('.blk.run').forEach(e=>e.classList.remove('run'));C.running=false;$('#runBtn').disabled=false;$('#stopBtn').disabled=true;$('#seeBtn').disabled=false;
+  try{await exec(prog);pushFrame(Infinity);await sleep(300);}catch(e){if(!(e instanceof Stop))console.error(e);stopped=true;}
+  $$('.blk.run').forEach(e=>e.classList.remove('run'));$('#ptime').textContent='';C.running=false;$('#runBtn').disabled=false;$('#stopBtn').disabled=true;$('#seeBtn').disabled=false;
   const tr=C.trace;C.S=S0();setTimeout(()=>{if(!C.running)placaDraw();},700);
   if(demo){setChallengeUI();return;}
   if(!stopped)judge(tr);}
 $('#runBtn').onclick=()=>{if(!C.prog.length){$('#cBubble').textContent='Arraste blocos para o programa primeiro!';setMood('cMascot','oops');return;}runProgram(C.prog,false);};
 $('#stopBtn').onclick=()=>{C.stop=true;};
-document.addEventListener('keydown',e=>{if($('#code').hidden)return;if(e.code==='Space'){e.preventDefault();if(!C.running)$('#runBtn').click();}if(e.key==='Escape')C.stop=true;});
+document.addEventListener('keydown',e=>{if($('#code').hidden)return;if(e.code==='Space'&&!e.target.closest('input,textarea')){e.preventDefault();if(!C.running)$('#runBtn').click();}if(e.key==='Escape'){C.stop=true;closePop();}});
 $('#clrProg').onclick=()=>{if(C.running)return;C.prog=[];sfx('del');renderProg();};
 
-/* challenges */
-const chan=(tr,k)=>{const E={leds:'',motor:'stop',scr:''}[k];let a=tr.frames.map(f=>f[k]).filter((v,i,arr)=>i===0||v!==arr[i-1]);while(a.length&&a[0]===E)a.shift();while(a.length&&a[a.length-1]===E)a.pop();return a;};
-const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
-const W=(v=1)=>B('wait',[.5,1,2].indexOf(v));
+/* challenges: every timed goal shows its seconds in the "meta" strip */
+const EMP={leds:'',motor:'stop',scr:EMPTY25};
+function chanD(tr,k){const a=[];for(const f of tr.frames){const v=f[k];if(a.length&&a[a.length-1].v===v)a[a.length-1].d+=f.d;else a.push({v,d:f.d});}
+  while(a.length&&a[0].v===EMP[k])a.shift();while(a.length&&a[a.length-1].v===EMP[k])a.pop();return a;}
+const itemOk=(g,e)=>!!g&&!!e&&g.v===e[0]&&(e[1]==null||Math.abs(g.d-e[1])<.01);
+const matchExp=(got,exp)=>got.length===exp.length&&exp.every((e,i)=>itemOk(got[i],e));
+const W=(v=1)=>B('wait',[.5,1,2,3].indexOf(v));
+const SB=n=>bitsOf(MAT[n]),DB=d=>bitsOf(digBits(d));
+const ARROW_R=bitsOf('..X..|...X.|XXXXX|...X.|..X..');
+const dotAt=x=>{const s=EMPTY25.split('');s[10+x]='1';return s.join('');};
+const blink=(v,t,n)=>{const a=[];for(let i=0;i<n;i++){a.push([v,i===n-1?null:t]);if(i<n-1)a.push(['',t]);}return a;};
 const CH=[
- {t:'Acenda o verde',tip:'Faça o LED verde acender.',ch:'leds',exp:['G'],sol:()=>[B('on',2)],ops:['on'],
-  check:tr=>tr.frames.length&&tr.frames[tr.frames.length-1].leds.includes('G'),hint:'Use o bloco "acender" e toque na bolinha para trocar a cor.'},
- {t:'Pisca-pisca',tip:'Faça o vermelho piscar 3 vezes.',ch:'leds',exp:['R','','R','','R'],sol:()=>[B('on',0),W(),B('off',0),W(),B('on',0),W(),B('off',0),W(),B('on',0),W(),B('off',0)],ops:['on','off','wait'],
-  hint:'Acender, esperar, apagar, esperar... Sem o "esperar" ninguém vê o LED!'},
- {t:'Semáforo',tip:'Verde, depois amarelo, depois vermelho. Um de cada vez!',ch:'leds',exp:['G','Y','R'],sol:()=>[B('on',2),W(1),B('off',2),B('on',1),W(1),B('off',1),B('on',0),W(1)],ops:['on','off','wait'],
-  hint:'Apague uma luz antes de acender a próxima.'},
- {t:'Pisca com repetir',tip:'Pisque o vermelho 5 vezes usando no máximo 5 blocos.',ch:'leds',exp:['R','','R','','R','','R','','R'],max:5,sol:()=>[B('rep',3,[B('on',0),W(.5),B('off',0),W(.5)])],ops:['rep','on','off','wait'],
-  hint:'Coloque os blocos de piscar DENTRO do "repetir" e escolha 5×.'},
- {t:'Melodia',tip:'Toque a escada musical: Dó, Ré, Mi, Fá, Sol.',ch:'notes',exp:['Dó','Ré','Mi','Fá','Sol'],sol:()=>[0,1,2,3,4].map(i=>B('note',i)),ops:['note'],
-  check:tr=>eq(tr.notes,['Dó','Ré','Mi','Fá','Sol']),hint:'Use 5 blocos "tocar" e toque no nome da nota para trocar.'},
- {t:'Vai e volta',tip:'Gire o ventilador ↻, depois ↺, e pare.',ch:'motor',exp:['cw','ccw'],sol:()=>[B('motor',0),W(1),B('motor',1),W(1),B('motor',2)],ops:['motor','wait'],
-  check:tr=>eq(chan(tr,'motor'),['cw','ccw'])&&tr.frames[tr.frames.length-1].motor==='stop',hint:'Motor ↻, esperar, motor ↺, esperar, motor ■.'},
- {t:'Carinhas',tip:'Mostre sorriso e coração, 3 vezes, com até 5 blocos.',ch:'scr',exp:['smile','heart','smile','heart','smile','heart'],max:5,sol:()=>[B('rep',1,[B('show',0),W(.5),B('show',1),W(.5)])],ops:['rep','show','wait'],
-  hint:'Repetir 3× com: mostrar sorriso, esperar, mostrar coração, esperar.'},
- {t:'Alarme',tip:'Quando apertar o botão A: luz vermelha e som!',ch:'alarm',demoBtn:true,sol:()=>[B('waitbtn'),B('on',0),B('note',5),B('note',7),W(.5)],ops:['waitbtn','on','note'],
+ {t:'Acenda o verde',tip:'Faça o LED verde acender. Aqui o tempo não importa.',ch:'leds',exp:[['G',null]],sol:()=>[B('on',2)],ops:['on'],
+  check:tr=>tr.frames.length>0&&tr.frames[tr.frames.length-1].leds.includes('G'),hint:'Use o bloco "acender" e clique na bolinha para escolher a cor.'},
+ {t:'Pisca-pisca',tip:'Pisque o vermelho 3 vezes: 1 s aceso e 1 s apagado.',ch:'leds',exp:blink('R',1,3),sol:()=>[B('on',0),W(),B('off',0),W(),B('on',0),W(),B('off',0),W(),B('on',0),W(),B('off',0)],ops:['on','off','wait'],
+  hint:'Acender, esperar 1 s, apagar, esperar 1 s... Sem o "esperar", o LED pisca rápido demais para alguém ver!'},
+ {t:'Semáforo',tip:'Verde por 2 s, amarelo por 1 s, depois vermelho. Uma luz de cada vez!',ch:'leds',exp:[['G',2],['Y',1],['R',null]],sol:()=>[B('on',2),W(2),B('off',2),B('on',1),W(1),B('off',1),B('on',0),W(1)],ops:['on','off','wait'],
+  hint:'Apague uma luz antes de acender a próxima, e use esperar 2 s e esperar 1 s.'},
+ {t:'Pisca com repetir',tip:'Pisque o vermelho 5 vezes (0,5 s aceso, 0,5 s apagado) usando no máximo 5 blocos.',ch:'leds',exp:blink('R',.5,5),max:5,sol:()=>[B('rep',3,[B('on',0),W(.5),B('off',0),W(.5)])],ops:['rep','on','off','wait'],
+  hint:'Coloque os 4 blocos de piscar DENTRO do "repetir" e escolha 5×.'},
+ {t:'Melodia',tip:'Toque a escada musical: Dó, Ré, Mi, Fá, Sol. Aqui o tempo não importa.',ch:'notes',exp:['Dó','Ré','Mi','Fá','Sol'].map(n=>[n,null]),sol:()=>[0,1,2,3,4].map(i=>B('note',i)),ops:['note'],
+  check:tr=>eq(tr.notes,['Dó','Ré','Mi','Fá','Sol']),hint:'Use 5 blocos "tocar" e clique no nome da nota para escolher.'},
+ {t:'Vai e volta',tip:'Ventilador ↻ por 2 s, depois ↺ por 2 s, e então pare.',ch:'motor',exp:[['cw',2],['ccw',2]],sol:()=>[B('motor',0),W(2),B('motor',1),W(2),B('motor',2)],ops:['motor','wait'],
+  check:tr=>matchExp(chanD(tr,'motor'),[['cw',2],['ccw',2]])&&tr.frames[tr.frames.length-1].motor==='stop',hint:'Motor ↻, esperar 2 s, motor ↺, esperar 2 s, motor ■.'},
+ {t:'Carinhas',tip:'Sorriso 1 s, coração 1 s, 3 vezes, com até 5 blocos.',ch:'scr',exp:[[SB('smile'),1],[SB('heart'),1],[SB('smile'),1],[SB('heart'),1],[SB('smile'),1],[SB('heart'),null]],max:5,sol:()=>[B('rep',1,[B('show',0),W(1),B('show',1),W(1)])],ops:['rep','show','wait'],
+  hint:'Repetir 3× com: mostrar sorriso, esperar 1 s, mostrar coração, esperar 1 s.'},
+ {t:'Alarme',tip:'Quando apertar o botão A: luz vermelha e som! O tempo não importa.',ch:'alarm',demoBtn:true,sol:()=>[B('waitbtn'),B('on',0),B('note',5),B('note',7),W(.5)],ops:['waitbtn','on','note'],
   check:tr=>{const i=tr.ev.findIndex(e=>e.t==='btn');if(i<0)return false;const before=tr.ev.slice(0,i),after=tr.ev.slice(i);if(before.some(e=>e.t==='note'||(e.t==='frame'&&e.leds.includes('R'))))return false;return after.some(e=>e.t==='note')&&after.some(e=>e.t==='frame'&&e.leds.includes('R'));},
-  hint:'Comece com "esperar botão". Depois rode e aperte o A na placa!'},
+  hint:'Comece com "esperar botão A". Depois rode e aperte o A na placa!'},
+ {t:'Seu desenho',tip:'Desenhe esta seta na tela. Aqui o tempo não importa.',ch:'scr',exp:[[ARROW_R,null]],sol:()=>[B('draw',ARROW_R)],ops:['draw'],
+  hint:'Clique no quadradinho do bloco "desenhar" e pinte ponto por ponto.'},
+ {t:'Ponto andando',tip:'Um ponto anda da esquerda para a direita na linha do meio: 0,5 s em cada lugar.',ch:'scr',exp:[[dotAt(0),.5],[dotAt(1),.5],[dotAt(2),.5],[dotAt(3),.5],[dotAt(4),null]],sol:()=>[B('pton',10),W(.5),B('rep',2,[B('shift',1),W(.5)])],ops:['pton','shift','wait','rep'],
+  hint:'Acenda o ponto da esquerda e repita 4×: mover desenho →, esperar 0,5 s.'},
+ {t:'Contagem regressiva',tip:'Mostre 3, 2 e 1 (1 s cada número) e depois o sinal de certo.',ch:'scr',exp:[[DB(3),1],[DB(2),1],[DB(1),1],[SB('check'),null]],sol:()=>[B('num',3),W(1),B('num',2),W(1),B('num',1),W(1),B('show',5)],ops:['num','wait','show'],
+  hint:'Mostrar número 3, esperar 1 s, número 2, esperar 1 s, número 1, esperar 1 s, mostrar certo.'},
 ];
-CH.forEach(c=>{if(!c.check)c.check=tr=>eq(chan(tr,c.ch),c.exp);});
-function frameIcon(ch,v){if(ch==='leds')return `<svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="8" fill="#1E2944"/>${['R','Y','G'].map((k,i)=>`<circle cx="11" cy="${10+i*8}" r="0" />`).join('')}${['R','Y','G'].map((k,i)=>`<circle cx="${10+i*8}" cy="18" r="3.4" fill="${LEDC[k].c}" opacity="${v.includes(k)?1:.18}"/>`).join('')}</svg>`;
+const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+CH.forEach(c=>{if(!c.check)c.check=tr=>matchExp(chanD(tr,c.ch),c.exp);});
+const fmtS=d=>String(d).replace('.',',')+' s';
+function frameIcon(ch,v){if(ch==='leds')return `<svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="8" fill="#1E2944"/>${['R','Y','G'].map((k,i)=>`<circle cx="${10+i*8}" cy="18" r="3.4" fill="${LEDC[k].c}" opacity="${v.includes(k)?1:.18}"/>`).join('')}</svg>`;
   if(ch==='motor')return `<b style="font-size:24px;line-height:1;color:#1FB39A">${v==='cw'?'↻':v==='ccw'?'↺':'■'}</b>`;
-  if(ch==='scr')return matSVG(v,'#FFB347','#33405E').replace('<svg','<svg style="background:#1E2944;border-radius:6px;padding:2px"');
+  if(ch==='scr')return bitsSVG(v,'#FFB347','#33405E').replace('<svg','<svg style="background:#1E2944;border-radius:6px;padding:2px"');
   if(ch==='notes')return `<span class="note">${v}</span>`;return '';}
-function stripHTML(label,ch,seq,cls=''){if(ch==='alarm')return '';return `<div class="strip ${cls}"><span class="lab2">${label}</span>${seq.length?seq.map(v=>frameIcon(ch,v)).join('<span class="sep">›</span>'):'<span class="sep">—</span>'}</div>`;}
+function stripHTML(label,ch,items,cls='',ref){
+  return `<div class="strip ${cls}"><span class="lab2">${label}</span>${items.length?items.map((it,i)=>{const [v,d]=it;const bad=ref&&!itemOk({v,d},ref[i]);return `<div class="fr${bad?' bad':''}">${frameIcon(ch,v)}${d!=null&&isFinite(d)?`<small>${fmtS(d)}</small>`:''}</div>`;}).join('<span class="sep">›</span>'):'<span class="sep">—</span>'}</div>`;}
 function alarmStrip(label,cls,ok){return `<div class="strip ${cls}"><span class="lab2">${label}</span><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#EC4D6A" stroke="#9E2239" stroke-width="3"/><text x="18" y="19" text-anchor="middle" dominant-baseline="central" font-weight="800" fill="#fff" font-size="14">A</text></svg><span class="sep">›</span>${frameIcon('leds','R')}<span class="note">♪</span>${ok===undefined?'':`<span class="mk ${ok?'ok':'no'}">${ok?'✓':'✗'}</span>`}</div>`;}
 function setChallengeUI(res){const ch=CH[C.ch];
   $$('#chips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.c===C.ch));
   $('#cBtns').hidden=!ch;
-  if(!ch){$('#cBubble').textContent='Modo livre: crie o que quiser e aperte Rodar!';setMood('cMascot');$('#cStrips').innerHTML='';C.hlOps=[];renderBPal();renderProg();return;}
+  if(!ch){$('#cBubble').textContent='Modo livre: crie o que quiser e aperte Rodar (ou a barra de espaço)!';setMood('cMascot');$('#cStrips').innerHTML='';C.hlOps=[];renderBPal();renderProg();return;}
   if(!res){$('#cBubble').textContent=ch.tip;setMood('cMascot');}
+  const timed=ch.exp&&ch.exp.some(e=>e[1]!=null);
   let h=ch.ch==='alarm'?alarmStrip('meta',''):stripHTML('meta',ch.ch,ch.exp);
-  if(res){h+=ch.ch==='alarm'?alarmStrip('você',res.ok?'ok':'no',res.ok):stripHTML('você',ch.ch,res.got,res.ok?'ok':'no');}
+  if(timed)h+=`<div class="tnote"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>O tempo de cada passo conta: use o bloco esperar.</div>`;
+  if(res){h+=ch.ch==='alarm'?alarmStrip('você',res.ok?'ok':'no',res.ok):stripHTML('você',ch.ch,res.got,res.ok?'ok':'no',ch.exp);}
   $('#cStrips').innerHTML=h;renderProg();}
 function judge(tr){const ch=CH[C.ch];if(!ch){$('#cBubble').textContent='Legal! Rode de novo ou invente mais.';setMood('cMascot','wow');return;}
-  const got=ch.ch==='notes'?tr.notes:ch.ch==='alarm'?[]:chan(tr,ch.ch);const over=ch.max&&countB()>ch.max;const ok=ch.check(tr)&&!over;
+  const got=ch.ch==='notes'?tr.notes.map(n=>[n,null]):ch.ch==='alarm'?[]:chanD(tr,ch.ch).map(g=>[g.v,g.d]);
+  const over=ch.max&&countB()>ch.max;const ok=ch.check(tr)&&!over;
   setChallengeUI({ok,got});
   if(ok){const stars=C.hints===0?3:C.hints===1?2:1;store.c[C.ch]=Math.max(store.c[C.ch]||0,stars);save();renderChips();setChallengeUI({ok,got});
     $('#cBubble').textContent='Perfeito! A placa fez igualzinho.';setMood('cMascot','wow');
     showWin('Desafio completo!',stars,'',()=>{setChallenge(C.ch+1<CH.length?C.ch+1:-1);},()=>{hideWin();});}
-  else{sfx('bad');setMood('cMascot','oops');$('#cBubble').textContent=over?'Funciona, mas usou blocos demais! Tente o "repetir".':ch.ch==='alarm'?'Quase! Rode e aperte o botão A na placa.':'Quase! Compare a sua linha com a meta.';}}
+  else{sfx('bad');setMood('cMascot','oops');const noWait=tr.frames.length<=1&&ch.exp&&ch.exp.length>1;
+    $('#cBubble').textContent=over?'Funciona, mas usou blocos demais! Tente o "repetir".':ch.ch==='alarm'?'Quase! Rode e aperte o botão A na placa.':noWait?'Tudo aconteceu rápido demais para ver! Use o bloco esperar.':'Quase! Os quadrinhos vermelhos mostram onde está diferente da meta.';}}
 function renderChips(){$('#chips').innerHTML=`<button class="chip" data-c="-1">Livre</button>`+CH.map((c,i)=>{const st=store.c[i]||0;return `<button class="chip" data-c="${i}">${i+1}. ${c.t} ${st?[1,2,3].map(k=>starSVG(k<=st)).join(''):''}</button>`;}).join('');$$('#chips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.c===C.ch));}
 $('#chips').onclick=e=>{const c=e.target.closest('.chip');if(c&&!C.running)setChallenge(+c.dataset.c);};
 function setChallenge(i){C.ch=i;C.hints=0;C.hlOps=[];
-  if(i<0){C.prog=[B('rep',2,[B('on',0),W(.5),B('off',0),B('show',0),B('note',4),W(.5),B('clear')]),B('motor',0),W(2),B('motor',2)];}else C.prog=[];
+  if(i<0)C.prog=[B('num',3),W(1),B('num',2),W(1),B('num',1),W(1),B('show',0),B('note',7),B('rep',1,[B('tog',2),B('shift',1),W(.5)]),B('motor',0),W(2),B('motor',2),B('alloff')];else C.prog=[];
   renderBPal();setChallengeUI();}
 $('#seeBtn').onclick=()=>{const ch=CH[C.ch];if(ch)runProgram(ch.sol(),true);};
 $('#cHint').onclick=()=>{const ch=CH[C.ch];if(!ch)return;C.hints++;C.hlOps=ch.ops;renderBPal();$('#cBubble').textContent=C.hints===1?'Os blocos que brilham são os que você precisa.':ch.hint;setMood('cMascot','wow');};
@@ -976,29 +1091,38 @@ let fanA=0;(function fl(){if(C.S&&!$('#code').hidden){const sp=C.S.motor==='cw'?
 /* =====================================================================
    MEMORY
    ===================================================================== */
+const SK='stroke="#1E2944" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
 const SYM={
-  bat:'<path d="M-50 0H-10M10 0H50M-10 -26V26M10 -14V14" stroke="#1E2944" stroke-width="5" fill="none" stroke-linecap="round"/><text x="-22" y="-22" font-size="18" font-weight="800" fill="#E5484D">+</text>',
-  led:'<path d="M-50 0H-14M14 0H50" stroke="#1E2944" stroke-width="5" fill="none"/><path d="M-14 -18V18L14 0Z" fill="#fff" stroke="#1E2944" stroke-width="5" stroke-linejoin="round"/><path d="M14 -18V18" stroke="#1E2944" stroke-width="5"/><path d="M2 -24l10 -12M12 -20l10 -12" stroke="#F2A31B" stroke-width="3.5"/><path d="M8 -36h4v4M18 -32h4v4" stroke="#F2A31B" stroke-width="3" fill="none"/>',
-  lamp:'<path d="M-50 0H-20M20 0H50" stroke="#1E2944" stroke-width="5"/><circle r="20" fill="#fff" stroke="#1E2944" stroke-width="5"/><path d="M-14 -14L14 14M14 -14L-14 14" stroke="#1E2944" stroke-width="5"/>',
-  res:'<path d="M-50 0H-28L-22 -14L-12 14L-2 -14L8 14L18 -14L24 0H50" stroke="#1E2944" stroke-width="5" fill="none" stroke-linejoin="round"/>',
-  sw:'<path d="M-50 0H-20M22 0H50" stroke="#1E2944" stroke-width="5"/><circle cx="-20" r="5" fill="#1E2944"/><circle cx="22" r="5" fill="#fff" stroke="#1E2944" stroke-width="4"/><path d="M-20 0L18 -22" stroke="#1E2944" stroke-width="5" stroke-linecap="round"/>',
-  motor:'<path d="M-50 0H-22M22 0H50" stroke="#1E2944" stroke-width="5"/><circle r="22" fill="#fff" stroke="#1E2944" stroke-width="5"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2944" font-family="Baloo 2, sans-serif">M</text>'
+  bat:`<path d="M-50 0H-10M10 0H50M-10 -26V26M10 -14V14" ${SK}/><text x="-24" y="-20" font-size="18" font-weight="800" fill="#E5484D">+</text>`,
+  led:`<path d="M-50 0H-14M14 0H50" ${SK}/><path d="M-14 -18V18L14 0Z" fill="#fff" stroke="#1E2944" stroke-width="5" stroke-linejoin="round"/><path d="M14 -18V18" ${SK}/><path d="M2 -24l10 -12M12 -20l10 -12" stroke="#F2A31B" stroke-width="3.5"/><path d="M8 -36h4v4M18 -32h4v4" stroke="#F2A31B" stroke-width="3" fill="none"/>`,
+  lamp:`<path d="M-50 0H-20M20 0H50" ${SK}/><circle r="20" fill="#fff" stroke="#1E2944" stroke-width="5"/><path d="M-14 -14L14 14M14 -14L-14 14" ${SK}/>`,
+  res:`<path d="M-50 0H-28L-22 -14L-12 14L-2 -14L8 14L18 -14L24 0H50" ${SK}/>`,
+  sw:`<path d="M-50 0H-20M22 0H50" ${SK}/><circle cx="-20" r="5" fill="#1E2944"/><circle cx="22" r="5" fill="#fff" stroke="#1E2944" stroke-width="4"/><path d="M-20 0L18 -22" ${SK}/>`,
+  motor:`<path d="M-50 0H-22M22 0H50" ${SK}/><circle r="22" fill="#fff" stroke="#1E2944" stroke-width="5"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2944" font-family="Baloo 2, sans-serif">M</text>`,
+  buzzer:`<path d="M-50 0H-10V8M50 0H10V8" ${SK}/><path d="M-22 8A22 22 0 0 1 22 8Z" fill="#fff" stroke="#1E2944" stroke-width="5" stroke-linejoin="round"/>`,
+  btn:`<path d="M-50 0H-20M20 0H50" ${SK}/><circle cx="-20" r="5" fill="#1E2944"/><circle cx="20" r="5" fill="#1E2944"/><path d="M-26 -14H26M0 -14V-30M-10 -30H10" ${SK}/>`,
+  am:`<path d="M-50 0H-22M22 0H50" ${SK}/><circle r="22" fill="#fff" stroke="#1E2944" stroke-width="5"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2944" font-family="Baloo 2, sans-serif">A</text>`,
+  vm:`<path d="M-50 0H-22M22 0H50" ${SK}/><circle r="22" fill="#fff" stroke="#1E2944" stroke-width="5"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2944" font-family="Baloo 2, sans-serif">V</text>`
 };
-const MEMP=[['bat','bat3',{},'Pilha'],['led','led',{color:'R'},'LED'],['lamp','lamp',{},'Lâmpada'],['res','res',{ohm:220},'Resistor'],['sw','sw',{closed:false},'Interruptor'],['motor','motor',{},'Motor']];
-const M={cards:[],open:[],moves:0,pairs:0,lock:false};
-function newMemory(){const cards=[];MEMP.forEach(([k,t,p,n])=>{cards.push({k,kind:'pic',t,p,n});cards.push({k,kind:'sym',n});});
-  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
-  Object.assign(M,{cards,open:[],moves:0,pairs:0,lock:false});
-  $('#memgrid').innerHTML=cards.map((c,i)=>`<button class="card3d" data-i="${i}" aria-label="Carta"><div class="in"><div class="fc"><svg viewBox="0 0 40 40"><use href="#bolt"/></svg></div><div class="bc">${c.kind==='pic'?`<svg viewBox="-62 -42 124 84">${art(Object.assign({type:c.t,rot:0,color:'R',ohm:220,closed:false,m:1},c.p),{b:c.t==='lamp'?.7:0,on:1})}</svg>`:`<svg viewBox="-56 -42 112 84">${SYM[c.k]}</svg>`}<span></span></div></div></button>`).join('');memStat();}
-function memStat(){$('#memMoves').textContent=M.moves+' jogadas';$('#memPairs').textContent=M.pairs+'/6';}
+const MEMP=[['bat','bat3',{},'Pilha'],['led','led',{color:'R'},'LED'],['lamp','lamp',{},'Lâmpada'],['res','res',{ohm:220},'Resistor'],['sw','sw',{closed:false},'Interruptor'],['motor','motor',{},'Motor'],['buzzer','buzzer',{},'Buzzer'],['btn','btn',{},'Botão'],['am','am',{},'Amperímetro'],['vm','vm',{},'Voltímetro']];
+const M={cards:[],open:[],moves:0,pairs:0,lock:false,mode:'pic',level:'easy',P:6};
+function memOpts(){$$('#memhead [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===M.mode));$$('#memhead [data-level]').forEach(b=>b.classList.toggle('on',b.dataset.level===M.level));}
+function newMemory(){const P=M.level==='hard'?10:6;M.P=P;const set=MEMP.slice(0,P);const cards=[];
+  set.forEach(([k,t,p,n])=>{cards.push(M.mode==='same'?{k,kind:'sym',n}:{k,kind:'pic',t,p,n});cards.push({k,kind:'sym',n});});
+  Object.assign(M,{cards:shuffle(cards),open:[],moves:0,pairs:0,lock:false});memOpts();
+  const g=$('#memgrid');g.style.gridTemplateColumns=`repeat(${P===10?(innerWidth<760?4:5):(innerWidth<760?3:4)},minmax(0,1fr))`;g.style.maxWidth=P===10?'900px':'760px';
+  g.innerHTML=M.cards.map((c,i)=>`<button class="card3d" data-i="${i}" aria-label="Carta"><div class="in"><div class="fc"><svg viewBox="0 0 40 40"><use href="#bolt"/></svg></div><div class="bc">${c.kind==='pic'?`<svg viewBox="-62 -42 124 84">${art(Object.assign({type:c.t,rot:0,color:'R',ohm:220,closed:false,m:1},c.p),{b:c.t==='lamp'?.7:0,on:1,I:.12,V:3})}</svg>`:`<svg viewBox="-56 -42 112 84">${SYM[c.k]}</svg>`}<span></span></div></div></button>`).join('');memStat();}
+function memStat(){$('#memMoves').textContent=M.moves+' jogadas';$('#memPairs').textContent=M.pairs+'/'+M.P;}
 $('#memgrid').onclick=e=>{const b=e.target.closest('.card3d');if(!b||M.lock)return;const i=+b.dataset.i;if(M.open.includes(i)||b.classList.contains('done'))return;
   b.classList.add('flip');sfx('flip');M.open.push(i);
   if(M.open.length===2){M.moves++;const [a,c]=M.open;const A=M.cards[a],Cc=M.cards[c];const els=M.open.map(k=>$(`.card3d[data-i="${k}"]`));
-    if(A.k===Cc.k&&A.kind!==Cc.kind){els.forEach(el=>{el.classList.add('done');el.querySelector('span').textContent=A.n;});M.pairs++;M.open=[];tone(784,.15,'triangle',.15);tone(1047,.2,'triangle',.15,.1);
-      if(M.pairs===6){const stars=M.moves<=9?3:M.moves<=13?2:1;store.g=Math.max(store.g||0,stars);save();setTimeout(()=>showWin('Memória de craque!',stars,M.moves+' jogadas',()=>{hideWin();newMemory();},()=>{hideWin();}),600);}}
+    if(A.k===Cc.k&&a!==c){els.forEach(el=>{el.classList.add('done');el.querySelector('span').textContent=A.n;});M.pairs++;M.open=[];tone(784,.15,'triangle',.15);tone(1047,.2,'triangle',.15,.1);
+      if(M.pairs===M.P){const stars=M.moves<=M.P*1.5?3:M.moves<=M.P*2.2?2:1;const key=M.mode+'_'+M.level;store.gm=store.gm||{};store.gm[key]=Math.max(store.gm[key]||0,stars);store.g=Math.max(store.g||0,stars);save();setTimeout(()=>showWin('Memória de craque!',stars,M.moves+' jogadas',()=>{hideWin();newMemory();},()=>{hideWin();}),600);}}
     else{M.lock=true;setTimeout(()=>{els.forEach(el=>el.classList.remove('flip'));M.open=[];M.lock=false;},900);}
     memStat();}};
 $('#memNew').onclick=newMemory;
+$$('#memhead [data-mode]').forEach(b=>b.onclick=()=>{M.mode=b.dataset.mode;newMemory();});
+$$('#memhead [data-level]').forEach(b=>b.onclick=()=>{M.level=b.dataset.level;newMemory();});
 
 /* =====================================================================
    WIN / CONFETTI / NAV
