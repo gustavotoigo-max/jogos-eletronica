@@ -1,0 +1,42 @@
+rules_version = '2';
+// Oficina Faísca — regras do Firestore (cole em Firestore Database → Regras → Publicar).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function myStudent() { return get(/databases/$(database)/documents/students/$(uid())).data; }
+
+    // perfil do professor
+    match /teachers/{tid} {
+      allow read, write: if signed() && uid() == tid;
+    }
+    // código da turma (só cria; não dá para tomar o código de outro professor)
+    match /codes/{code} {
+      allow create: if signed() && request.resource.data.tid == uid();
+    }
+    // alunos: o professor cadastra; o aluno lê o próprio perfil
+    match /students/{sid} {
+      allow read: if signed() && (uid() == sid || resource.data.tid == uid());
+      allow create, update: if signed() && request.resource.data.tid == uid();
+      allow delete: if signed() && resource.data.tid == uid();
+    }
+    // tarefas: o professor cria; o aluno lê as que foram enviadas para ele
+    match /exercises/{eid} {
+      allow read: if signed() && (resource.data.tid == uid() || uid() in resource.data.to);
+      allow create: if signed() && request.resource.data.tid == uid();
+      allow update: if signed() && resource.data.tid == uid() && request.resource.data.tid == uid();
+      allow delete: if signed() && resource.data.tid == uid();
+    }
+    // respostas: id = <tarefa>_<aluno>; o aluno envia a dele, o professor lê e deixa recado
+    match /submissions/{subId} {
+      allow read: if signed() && (resource.data.sid == uid() || resource.data.tid == uid());
+      allow create, update: if signed() && (
+        (resource != null && resource.data.tid == uid() && request.resource.data.tid == uid())
+        || (request.resource.data.sid == uid()
+            && subId == request.resource.data.eid + '_' + uid()
+            && request.resource.data.tid == myStudent().tid
+            && uid() in get(/databases/$(database)/documents/exercises/$(request.resource.data.eid)).data.to)
+      );
+    }
+  }
+}

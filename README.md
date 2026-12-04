@@ -8,4 +8,6 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
 - **Treino do computador** – clique, duplo clique, arrastar, botão direito, rodinha, digitação, setas e atalhos (Ctrl+C/V/Z).
 - **Memória dos símbolos** – combine peça e símbolo ou símbolos iguais, nos níveis fácil (6 pares) e difícil (10 pares).
 
+- **Turma** – login de alunos e professor. Na Área do professor: cadastrar alunos, criar tarefas de circuito ou de blocos com enunciado, enviar para a turma e ver as respostas. Em cada tarefa o professor escolhe se o sistema corrige sozinho (só certo/errado, mostrar onde errou, ou mostrar também a resposta). Código na pasta `turma/`; configuração do Firebase em [`turma/COMO-CONFIGURAR.md`](turma/COMO-CONFIGURAR.md).
+
 O progresso (estrelas) fica salvo no navegador de cada computador.
