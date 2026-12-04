@@ -119,7 +119,7 @@ function renderLogin() {
     <label>Senha<input name="pass" type="password" required minlength="6" autocomplete="${signup ? 'new-password' : 'current-password'}"></label>
     <p class="tu-err">${esc(loginMsg)}</p>
     <div class="tu-row"><button type="button" class="ibtn" data-back>Voltar</button><button class="ibtn primary">${signup ? 'Criar conta' : 'Entrar'}</button></div>
-    <p class="tu-small">${signup ? 'Já tem conta? <a href="#" data-sw="teacher">Entrar</a>' : 'Primeira vez? <a href="#" data-sw="signup">Criar conta</a> · <a href="#" data-reset>Esqueci a senha</a>'}</p>
+    <p class="tu-small">${signup ? 'Já tem conta? <a href="#" data-sw="teacher">Entrar</a>' : (T.api.mode === 'demo' ? 'Primeira vez? <a href="#" data-sw="signup">Criar conta</a> · ' : '') + '<a href="#" data-reset>Esqueci a senha</a>'}</p>
   </form></div>`;
   const f = $('#tuFT');
   f.querySelector('[data-back]').onclick = () => { loginView = 'pick'; renderLogin(); };

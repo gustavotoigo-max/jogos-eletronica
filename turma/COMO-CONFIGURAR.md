@@ -2,22 +2,25 @@
 
 O site continua sendo só arquivos no GitHub Pages. Os logins, as tarefas e as respostas ficam guardados no **Firebase** (do Google), no plano gratuito (Spark), sem cartão de crédito. Para uma turma, os limites gratuitos sobram (50 mil leituras e 20 mil gravações por dia).
 
+Ninguém se cadastra sozinho: **só você é professor**, e **só você cadastra os alunos**.
+
 Enquanto o Firebase não estiver configurado, o site funciona em **modo de teste**: dá para criar conta de professor, alunos e tarefas, mas tudo fica guardado só no navegador onde foi feito.
 
 ## Passo a passo (uns 10 minutos)
 
 1. Entre em <https://console.firebase.google.com> com uma conta Google e clique em **Criar um projeto**. Nome: `oficina-faisca`. Pode desligar o Google Analytics.
 2. **Login por e-mail:** no menu da esquerda, vá em **Criação → Authentication → Vamos começar**. Na aba **Método de login**, escolha **E-mail/senha**, ligue só a primeira chave e salve.
-3. **Liberar o site:** ainda em Authentication, abra **Configurações → Domínios autorizados → Adicionar domínio** e digite `gustavotoigo-max.github.io`.
-4. **Banco de dados:** em **Criação → Firestore Database → Criar banco de dados**. Local: `southamerica-east1 (São Paulo)`. Modo: **produção**.
-5. **Regras de segurança:** no Firestore, abra a aba **Regras**, apague o que estiver lá, cole o conteúdo do arquivo [`firestore.rules`](firestore.rules) e clique em **Publicar**.
-6. **Chaves do site:** clique na engrenagem ⚙ → **Configurações do projeto** → em "Seus apps", clique no ícone **`</>`** (Web). Apelido: `Oficina Faísca`. **Não** marque o Firebase Hosting. Clique em **Registrar app**. Vai aparecer um bloco `firebaseConfig`; copie os valores de `apiKey`, `authDomain`, `projectId` e `appId` para o arquivo [`config.js`](config.js) (ou mande para o Claude colocar).
+3. **Sua conta de professor:** ainda em Authentication, aba **Usuários → Adicionar usuário**. Digite o seu e-mail e uma senha. É com eles que você entra no site.
+4. **Liberar o site:** ainda em Authentication, abra **Configurações → Domínios autorizados → Adicionar domínio** e digite `gustavotoigo-max.github.io`.
+5. **Banco de dados:** em **Criação → Firestore Database → Criar banco de dados**. Local: `southamerica-east1 (São Paulo)`. Modo: **produção**.
+6. **Regras de segurança:** no Firestore, abra a aba **Regras**, apague o que estiver lá e cole o conteúdo do arquivo [`firestore.rules`](firestore.rules). Na linha com `SEU_EMAIL_AQUI`, troque pelo e-mail do passo 3 (mantendo as aspas) e clique em **Publicar**. Esse e-mail fica só no Firebase, não aparece no GitHub.
+7. **Chaves do site:** clique na engrenagem ⚙ → **Configurações do projeto** → em "Seus apps", clique no ícone **`</>`** (Web). Apelido: `Oficina Faísca`. **Não** marque o Firebase Hosting. Clique em **Registrar app**. Vai aparecer um bloco `firebaseConfig`; copie os valores de `apiKey`, `authDomain`, `projectId` e `appId` para o arquivo [`config.js`](config.js) (ou mande para o Claude colocar).
 
-Essas chaves podem ficar públicas no GitHub: quem protege os dados são as regras do passo 5.
+Essas chaves podem ficar públicas no GitHub: quem protege os dados são as regras do passo 6.
 
 ## Como usar
 
-- **Professor:** no site, botão **Entrar** (canto de cima) → *Sou professor* → *Criar conta*. A conta ganha um **código da turma** (4 letras).
+- **Professor:** no site, botão **Entrar** (canto de cima) → *Sou professor* → e-mail e senha do passo 3. No primeiro acesso, a conta ganha um **código da turma** (4 letras). Não existe botão de criar conta no site.
 - **Alunos:** na Área do professor → aba *Alunos* → digite o nome e clique em *Adicionar*. Cada aluno recebe um usuário e uma senha de 6 números. O botão *Imprimir cartões* gera um cartãozinho por aluno.
 - O aluno entra com **código da turma + usuário + senha**. Em computador compartilhado, a sessão do aluno termina quando o navegador fecha.
 - **Tarefas:** *Tarefa de circuito* ou *Tarefa de blocos* → título, enunciado (o aluno pode ouvir em voz alta) → **Montar**:

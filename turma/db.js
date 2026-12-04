@@ -58,7 +58,8 @@ async function firebaseBackend() {
     if (u.email && !u.email.endsWith('@' + STUDENT_DOMAIN)) {
       // professor cujo cadastro parou no meio (ex.: regras ainda não publicadas): completa agora
       const code = await reserveCode(u.uid);
-      const t = { name: u.email.split('@')[0], email: u.email, code, created: Date.now() };
+      // primeiro login do professor (conta criada no console do Firebase); as regras só deixam o e-mail do professor
+      const t = { name: u.displayName || 'Professor', email: u.email, code, created: Date.now() };
       await setDoc(doc(db, 'teachers', u.uid), t);
       return Object.assign({ uid: u.uid, role: 'teacher' }, t);
     }
@@ -84,6 +85,7 @@ async function firebaseBackend() {
         cb(profile);
       });
     },
+    // não aparece na tela no modo Firebase: a conta do professor é criada no console
     teacherSignup: wrap(async (name, email, pass) => {
       await AU.setPersistence(auth, AU.browserLocalPersistence);
       signingUp = true;
