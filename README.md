@@ -2,8 +2,13 @@
 
 Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre direto no navegador, sem instalar nada).
 
-- **Missões** – 12 circuitos guiados com dicas animadas (lâmpada, interruptor, polaridade do LED, resistor, motor, série × paralelo, campainha, condutores, portas E e OU, voltímetro e amperímetro).
-- **Laboratório livre** – monte circuitos com pilhas, LEDs, lâmpadas, motores, buzzer, resistores, chaves, botões, materiais, voltímetro e amperímetro. A simulação calcula as correntes de verdade: LED queima sem resistor no 9V, motor inverte o giro, curto-circuito avisa.
+- **Missões** – 14 circuitos guiados com dicas animadas (lâmpada, interruptor, polaridade do LED, resistor, motor, série × paralelo, campainha, condutores, portas E e OU, voltímetro, amperímetro, osciloscópio e capacitor).
+- **Simulador** – simulador de circuitos em tempo real (análise nodal modificada com passo de tempo, Newton-Raphson para diodos, LEDs e transistores).
+  - Fontes: pilha 3V, bateria 9V, fonte de bancada com tensão e limite de corrente ajustáveis, gerador de funções (seno, quadrada, triângulo; frequência, amplitude e deslocamento) e fonte de corrente.
+  - Peças: LEDs, lâmpada, motor, buzzer, resistor (série E12), capacitor, capacitor eletrolítico (estoura se invertido), indutor, diodo, diodo Zener, transistor NPN, potenciômetro, sensor de luz (LDR), interruptor, botão e materiais.
+  - Medição: voltímetro, amperímetro e osciloscópio de até 4 canais (tempo/div e volts/div automáticos ou manuais, máx, mín, pico a pico e frequência).
+  - Painel de propriedades para ajustar cada peça, pausa, reinício e câmera lenta (até 1000× mais lento) para ver o capacitor carregar.
+  - 7 exemplos prontos: pilha e lâmpada, LED piscando, carga e descarga do capacitor, retificador com filtro, transistor como chave, divisor com potenciômetro e filtro RC.
 - **Código em blocos** – programe uma placa com LEDs, matriz 5×5, ventilador, som e botão. desenho na tela (pontos, desenho livre, números, mover desenho). 11 desafios + modo livre; quando o tempo conta, a meta mostra os segundos de cada passo.
 - **Treino do computador** – clique, duplo clique, arrastar, botão direito, rodinha, digitação, setas e atalhos (Ctrl+C/V/Z).
 - **Memória dos símbolos** – combine peça e símbolo ou símbolos iguais, nos níveis fácil (6 pares) e difícil (10 pares).
