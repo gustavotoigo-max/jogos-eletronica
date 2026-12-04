@@ -120,3 +120,4 @@
 #tuResult{display:flex;flex-direction:column;gap:6px}
 #tuResult:empty,#tuRec:empty{display:none}
 .tu-review{display:flex;flex-direction:column;gap:8px}
+.tu-palh{grid-column:1/-1;font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-top:4px}

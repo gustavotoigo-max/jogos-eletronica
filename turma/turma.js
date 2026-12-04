@@ -252,7 +252,7 @@ function printCards() {
 
 /* ---- criar / editar tarefa ---- */
 function newDraft(kind) {
-  draft = { kind, title: '', statement: '', check: 2, timeCounts: true, fixStart: true, palette: PAL_ALL.map((_, i) => i), toAll: true, to: [],
+  draft = { kind, title: '', statement: '', check: 2, timeCounts: true, fixStart: true, palette: PAL_ALL.map((p, i) => p.type ? i : -1).filter(i => i >= 0), toAll: true, to: [],
     start: null, solution: null, expected: null };
   profView = 'form'; renderProf();
 }
@@ -280,7 +280,7 @@ function renderForm() {
     <div class="tu-lbl">Correção automática
       <div class="tu-opts">${CHECK_OPTS.map(o => `<label class="tu-opt"><input type="radio" name="check" value="${o.v}" ${+d.check === o.v ? 'checked' : ''}><span><b>${o.t}</b><small>${o.s}</small></span></label>`).join('')}</div>
     </div>
-    ${circ ? `<div class="tu-lbl">Peças que o aluno pode pegar<div class="tu-pal">${PAL_ALL.map((p, i) => `<label class="tu-pp"><input type="checkbox" name="pal" value="${i}" ${d.palette.includes(i) ? 'checked' : ''}>${mini(p.type, Object.assign({ closed: p.type === 'sw' }, p), { on: true, b: p.type === 'led' ? .8 : 0 })}<span>${palName(p)}</span></label>`).join('')}</div>
+    ${circ ? `<div class="tu-lbl">Peças que o aluno pode pegar<div class="tu-pal">${PAL_ALL.map((p, i) => p.h ? `<div class="tu-palh">${esc(p.h)}</div>` : `<label class="tu-pp"><input type="checkbox" name="pal" value="${i}" ${d.palette.includes(i) ? 'checked' : ''}>${mini(p.type, Object.assign({ closed: p.type === 'sw' }, p), { on: true, b: p.type === 'led' ? .8 : 0 })}<span>${palName(p)}</span></label>`).join('')}</div>
       <div class="tu-row"><button type="button" class="ibtn tu-mini2" data-pal="all">Todas</button><button type="button" class="ibtn tu-mini2" data-pal="none">Nenhuma</button></div></div>` : ''}
     <div class="tu-lbl">Enviar para
       <label class="tu-chk"><input type="checkbox" name="toAll" ${d.toAll ? 'checked' : ''}> Todos os alunos (${T.students.length})</label>
@@ -344,6 +344,12 @@ function renderExDetail() {
 /* ------------------------------------------------------------------ */
 const parseEx = ex => { const o = Object.assign({}, ex); ['start', 'solution', 'expected'].forEach(k => { if (typeof o[k] === 'string') { try { o[k] = JSON.parse(o[k]); } catch (e) { o[k] = null; } } }); return o; };
 const emptyCirc = () => ({ comps: [], wires: [] });
+// paleta do aluno: só as peças escolhidas, mantendo os títulos de grupo que ainda têm peças
+function palFor(idx) {
+  const sel = new Set(idx || []), out = [];
+  PAL_ALL.forEach((p, i) => { if (p.h) out.push(p); else if (sel.has(i)) out.push(p); });
+  return out.filter((p, i) => !p.h || (out[i + 1] && !out[i + 1].h));
+}
 function setProg(p) {
   // blocos salvos guardam ids "b12": o contador global precisa passar deles
   C.prog = clone(p || []);
@@ -354,7 +360,8 @@ function setProg(p) {
 function loadBoard(state, fixed) {
   const st = clone(state || emptyCirc());
   if (fixed !== undefined) { st.comps.forEach(c => c.fixed = fixed); st.wires.forEach(w => w.fixed = fixed); }
-  histReset(); L.comps = st.comps; L.wires = st.wires; L.sel = null; L.selW = null; L.pend = null; L.hint = null; L.done = false; L.ang = {}; L.off = {};
+  if (typeof simReset === 'function') simReset();
+  histReset(); L.sim = null; L.comps = st.comps; L.wires = st.wires; L.sel = null; L.selW = null; L.pend = null; L.hint = null; L.done = false; L.ang = {}; L.off = {};
   let max = 0; [...L.comps, ...L.wires].forEach(o => { const n = +String(o.id).replace(/\D/g, ''); if (n > max) max = n; });
   L.nid = Math.max(L.nid, max + 1);
   update();
@@ -367,7 +374,10 @@ function enterEx(o) {
   const keepLab = L.labSaved, keepProg = clone(C.prog), keepCh = C.ch;
   EX = Object.assign({ screen: o.kind === 'circuit' ? 'lab' : 'code', keepLab, keepProg, keepCh, tries: 0, sawAnswer: false }, o);
   if (o.kind === 'circuit') {
+    if (typeof setGrid === 'function') setGrid(20, 12);
     _show('lab'); L.mission = null;
+    if ($('#simbar')) $('#simbar').hidden = false;
+    if ($('#exSel')) $('#exSel').closest('label').hidden = true;
     $('#mbar').hidden = true; $('#labtools').hidden = false; $('#demoBtn').hidden = true; $('#clearBtn').hidden = o.mode !== 'author';
     document.querySelector('#lab .stagecol').prepend(exBar);
   } else {
@@ -385,6 +395,7 @@ function endEx(silent) {
   const e = EX; EX = null;
   exBar.hidden = true; L.hint = null;
   $('#demoBtn').hidden = false; $('#clearBtn').hidden = false; $('#chips').hidden = false;
+  if ($('#exSel')) $('#exSel').closest('label').hidden = false;
   if (e.kind === 'code') { if (C.running) C.stop = true; C.prog = e.keepProg; C.ch = e.keepCh; }
   L.labSaved = e.keepLab;
   if (window.speechSynthesis) speechSynthesis.cancel();
@@ -459,7 +470,7 @@ function openTask(rawEx, how) {
   const sub = how === 'try' ? null : T.subs.find(s => s.eid === ex.id && s.sid === T.user.uid);
   enterEx({ mode: how === 'try' ? 'try' : 'student', kind: ex.kind, ex, back: how === 'try' ? 'prof' : 'home', sub });
   const saved = sub && sub.data ? JSON.parse(sub.data) : null;
-  if (circ) { renderPal((ex.palette || []).map(i => PAL_ALL[i]).filter(Boolean)); if (saved) loadBoard(saved); else loadBoard(ex.start, !!ex.fixStart); if (saved && ex.fixStart) markFixed(ex.start); }
+  if (circ) { renderPal(palFor(ex.palette)); if (saved) loadBoard(saved); else loadBoard(ex.start, !!ex.fixStart); if (saved && ex.fixStart) markFixed(ex.start); }
   else setProg(saved || ex.start);
   if (sub && sub.feedback && sub.fbAt > (sub.seenFb || 0) && T.api && how !== 'try') { T.api.setFeedback(sub.id, { seenFb: Date.now() }).catch(() => {}); sub.seenFb = Date.now(); }
   renderStudentBar();
