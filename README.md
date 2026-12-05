@@ -13,6 +13,6 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
 - **Treino do computador** – clique, duplo clique, arrastar, botão direito, rodinha, digitação, setas e atalhos (Ctrl+C/V/Z).
 - **Memória dos símbolos** – combine peça e símbolo ou símbolos iguais, nos níveis fácil (6 pares) e difícil (10 pares).
 
-- **Turma** – login de alunos e professor. Na Área do professor: cadastrar alunos, criar tarefas de circuito ou de blocos com enunciado, enviar para a turma e ver as respostas. Em cada tarefa o professor escolhe se o sistema corrige sozinho (só certo/errado, mostrar onde errou, ou mostrar também a resposta). Código na pasta `turma/`; configuração do Firebase em [`turma/COMO-CONFIGURAR.md`](turma/COMO-CONFIGURAR.md).
+- **Turma** – login de alunos e professor, sem servidor. Na Área do professor: cadastrar alunos (com cartões para imprimir) e criar tarefas de circuito ou de blocos com enunciado. Em cada tarefa o professor escolhe se o sistema corrige sozinho (só certo/errado, mostrar onde errou, ou mostrar também a resposta). Alunos e tarefas ficam no arquivo `turma/dados.json`: o professor edita no site, clica em **Baixar dados.json** e sobe o arquivo na pasta `turma/` do GitHub. As senhas ficam no arquivo só como hash, e o andamento de cada aluno fica no navegador dele (o professor não recebe as respostas).
 
 O progresso (estrelas) fica salvo no navegador de cada computador.
