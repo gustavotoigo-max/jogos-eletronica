@@ -13,6 +13,12 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
 - **Treino do computador** – clique, duplo clique, arrastar, botão direito, rodinha, digitação, setas e atalhos (Ctrl+C/V/Z).
 - **Memória dos símbolos** – combine peça e símbolo ou símbolos iguais, nos níveis fácil (6 pares) e difícil (10 pares).
 
+- **Ciências** – 47 desafios em 4 áreas, todos liberados (dá para pular de um para outro pelos números no topo). Código na pasta `ciencias/`.
+  - Química (13): monte o átomo, partes do átomo, quem sou eu, íons, monte moléculas, fórmulas, esquenta e esfria, sólido/líquido/gás, por dentro dos materiais, conduz eletricidade, usina nuclear (fissão e reator), meia-vida, fissão ou fusão.
+  - Física (11): gangorra, atrito, ímãs, o ímã puxa, raio de luz no espelho, sombras, som grave e agudo, flutua ou afunda, energia, queda livre (Terra e Lua), pêndulo.
+  - Matemática (11): balança misteriosa, frações de pizza, reta numérica, sequências, simetria, ângulos, área e perímetro, gráfico de barras, sólidos e planificações, probabilidade, mapa do tesouro.
+  - Terra e Universo (12): planetas em ordem, tamanhos, planeta misterioso, fases da Lua (vista do hemisfério sul), dia e noite, camadas da Terra, placas tectônicas, vulcão, ciclo da água, do pequeno ao gigante, pulo nos planetas, cores das estrelas.
+
 - **Turma** – login de alunos e professor, sem servidor. Na Área do professor: cadastrar alunos (com cartões para imprimir) e criar tarefas de circuito ou de blocos com enunciado. Em cada tarefa o professor escolhe se o sistema corrige sozinho (só certo/errado, mostrar onde errou, ou mostrar também a resposta). Alunos e tarefas ficam no arquivo `turma/dados.json`: o professor edita no site, clica em **Baixar dados.json** e sobe o arquivo na pasta `turma/` do GitHub. As senhas ficam no arquivo só como hash, e o andamento de cada aluno fica no navegador dele (o professor não recebe as respostas).
 
 O progresso (estrelas) fica salvo no navegador de cada computador.
