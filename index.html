@@ -326,12 +326,23 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-wrap:balanc
   .memgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .readout{margin-left:0}
 }
-.lab.wide{grid-template-columns:206px minmax(0,1fr)}
+.lab.wide{grid-template-columns:240px minmax(0,1fr)}
 .pal.wide{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:5px}
 .pal.wide .pi svg{width:84px;height:50px}
 .pal.wide .pi span{font-size:11px;text-align:center;line-height:1.15}
 .pal .phead2{grid-column:1/-1;flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:6px 4px 0}
 .pal.wide .phint{grid-column:1/-1}
+.pal.tabbed{display:flex;flex-direction:column;gap:8px;overflow:visible;max-height:none}
+.ptabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:var(--paper);border-radius:14px;padding:3px}
+.ptabs button{border:0;background:none;border-radius:11px;padding:5px 0 4px;white-space:nowrap;letter-spacing:-.01em;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink2);font-weight:800;font-size:10px;line-height:1.1;min-width:0}
+.ptabs button svg{width:22px;height:22px}
+.ptabs button:hover{color:var(--ink)}
+.ptabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line),0 2px 8px -4px rgba(30,41,68,.35)}
+.pgrp{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.pgrp[hidden]{display:none}
+.pgrp .phead2{padding:0 2px}
+main:has(> #lab:not([hidden])){max-width:2000px}
+body:has(#lab:not([hidden])) .top .wrap{max-width:2000px}
 .simbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ibtn.go{background:#1FB36B;color:#fff;border-color:#17945A;box-shadow:0 2px 0 #17945A}
 .ibtn.go.paused{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 2px 0 var(--line)}
@@ -370,9 +381,10 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-wrap:balanc
 .scopemeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#9FB3D1}
 .scopemeta .chm{color:#DCE7F5}
 .scopemeta .chm b{color:var(--cc)}
-@media (max-width:1250px){.boardrow{grid-template-columns:minmax(0,1fr)}.simrow{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-items:start}.simrow:has(.scope[hidden]) .props,.simrow:has(.props[hidden]) .scope{grid-column:1/-1}}
+@media (min-width:1800px){.boardrow{grid-template-columns:minmax(0,1fr) 400px}#scopeCv{height:260px}}
+@media (max-width:1600px){.boardrow{grid-template-columns:minmax(0,1fr)}.simrow{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-items:start}.simrow:has(.scope[hidden]) .props,.simrow:has(.props[hidden]) .scope{grid-column:1/-1}}
 @media (max-width:760px){.simrow{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.lab.wide{grid-template-columns:minmax(0,1fr)}.pal.wide{display:flex}.prop{grid-template-columns:96px minmax(0,1fr) 70px}.sel.ex{margin-left:0}}
+@media (max-width:760px){.lab.wide{grid-template-columns:minmax(0,1fr)}.pal.wide{display:flex}.pal.tabbed{display:flex}.pgrp{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));width:100%}.prop{grid-template-columns:96px minmax(0,1fr) 70px}.sel.ex{margin-left:0}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
@@ -1068,8 +1080,23 @@ const PAL_ALL=[{h:'Energia'},{type:'bat3'},{type:'bat9'},{type:'dcsrc'},{type:'a
 function palName(p){return p.type==='led'?'LED '+LEDC[p.color].n:TYPES[p.type].n;}
 function renderPal(items){const el=$('#pal');el.classList.toggle('empty',!items.length);$('#labgrid').classList.toggle('nopal',!items.length);
   el.classList.toggle('wide',items.length>10);$('#labgrid').classList.toggle('wide',items.length>10);
-  el.innerHTML=items.map((p,i)=>p.h?`<div class="phead2">${p.h}</div>`:`<div class="pi" data-i="${i}" role="button" tabindex="0" title="${palName(p)}">${mini(p.type,Object.assign({closed:p.type==='sw'},p),{on:true,b:p.type==='led'?.8:0})}<span>${palName(p)}</span></div>`).join('')+(items.length?'<div class="phint">toque ou arraste</div>':'');
-  el._items=items;}
+  el._items=items;const pi=(p,i)=>`<div class="pi" data-i="${i}" role="button" tabindex="0" title="${palName(p)}">${mini(p.type,Object.assign({closed:p.type==='sw'},p),{on:true,b:p.type==='led'?.8:0})}<span>${palName(p)}</span></div>`;
+  /* long lists with groups: one tab per group, so the side panel never needs a long scroll */
+  const groups=[];let g=null;items.forEach((p,i)=>{if(p.h){g={h:p.h,items:[]};groups.push(g);}else{if(!g){g={h:'Peças',items:[]};groups.push(g);}g.items.push([p,i]);}});
+  const full=groups.filter(x=>x.items.length);const tabbed=items.length>10&&full.length>1;el.classList.toggle('tabbed',tabbed);
+  if(!tabbed){el.innerHTML=items.map((p,i)=>p.h?(items.length>10?`<div class="phead2">${p.h}</div>`:''):pi(p,i)).join('')+(items.length?'<div class="phint">toque ou arraste</div>':'');return;}
+  if(!full.some(x=>x.h===el._tab))el._tab=full[0].h;
+  el.innerHTML=`<div class="ptabs" role="tablist">${full.map(x=>{const m=PALTAB[x.h]||['',x.h];return `<button role="tab" data-tab="${x.h}" class="${x.h===el._tab?'on':''}" aria-selected="${x.h===el._tab}" title="${x.h}"><svg viewBox="0 0 24 24">${m[0]}</svg><span>${m[1]}</span></button>`;}).join('')}</div>`+
+    full.map(x=>`<div class="pgrp" data-grp="${x.h}"${x.h===el._tab?'':' hidden'}><div class="phead2">${x.h}</div>${x.items.map(([p,i])=>pi(p,i)).join('')}</div>`).join('')+'<div class="phint">toque ou arraste</div>';}
+const PALTAB={
+  'Energia':['<rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 10v4M7 12h4M9 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>','Energia'],
+  'Luz, som e movimento':['<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>','Luz e som'],
+  'Componentes':['<path d="M2 12h4l2-5 3 10 3-10 3 10 2-5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>','Peças'],
+  'Controle e sensores':['<path d="M3 15h5M16 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="15" r="1.8" fill="currentColor"/><circle cx="16" cy="15" r="1.8" fill="currentColor"/><path d="M8 15l7-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>','Controle'],
+  'Medição':['<path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>','Medir']};
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const el=$('#pal');el._tab=b.dataset.tab;
+  el.querySelectorAll('[data-tab]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
+  el.querySelectorAll('.pgrp').forEach(x=>x.hidden=x.dataset.grp!==el._tab);sfx('click');});
 let pdrag=null;
 $('#pal').addEventListener('pointerdown',e=>{const pi=e.target.closest('.pi');if(!pi)return;e.preventDefault();pdrag={p:$('#pal')._items[+pi.dataset.i],sx:e.clientX,sy:e.clientY,ghost:null,el:pi};});
 document.addEventListener('pointermove',e=>{if(!pdrag)return;if(!pdrag.ghost&&Math.hypot(e.clientX-pdrag.sx,e.clientY-pdrag.sy)>6){const g=document.createElement('div');g.className='blk-float';g.style.background='transparent';g.style.boxShadow='none';g.innerHTML=pdrag.el.querySelector('svg').outerHTML;g.firstChild.style.width='110px';g.firstChild.style.height='70px';document.body.appendChild(g);pdrag.ghost=g;}
