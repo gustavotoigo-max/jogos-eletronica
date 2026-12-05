@@ -1,7 +1,8 @@
 /* Oficina Faísca — Turma: login de alunos e professor, área do professor, tarefas com correção.
+   Sem servidor: alunos e tarefas ficam em turma/dados.json (ver db.js).
    Módulo separado do index.html. Usa os globais do jogo (L, C, show, simulate, mini, ...) e
    reembrulha show/startLab/startMission/judge com wrappers finos. */
-import { connect, DbError } from './db.js';
+import { connect } from './db.js';
 
 /* ------------------------------------------------------------------ */
 /* utilidades                                                          */
@@ -28,7 +29,7 @@ const KIND_ICO = {
   code: () => `<svg class="gi" viewBox="0 0 60 40"><rect x="4" y="5" width="40" height="12" rx="4" fill="#FFC93C"/><rect x="12" y="21" width="44" height="12" rx="4" fill="#3E8EF7"/></svg>`
 };
 const CHECK_OPTS = [
-  { v: 0, t: 'Desligada', s: 'Só envia. Eu corrijo depois.' },
+  { v: 0, t: 'Desligada', s: 'O aluno faz e aperta “Terminei”. Você confere na tela dele.' },
   { v: 1, t: 'Diz se está certo', s: 'Mostra só “certo” ou “ainda não”.' },
   { v: 2, t: 'Mostra onde errou', s: 'Aponta a peça ou o passo errado.' },
   { v: 3, t: 'Mostra onde errou e a resposta', s: 'Também deixa ver a resposta certa.' }
@@ -37,8 +38,8 @@ const CHECK_OPTS = [
 /* ------------------------------------------------------------------ */
 /* estado                                                              */
 /* ------------------------------------------------------------------ */
-const T = { api: null, user: null, students: [], exercises: [], subs: [], ready: false, err: null };
-let EX = null; // tarefa aberta no laboratório / nos blocos: {mode:'author'|'student'|'review', kind, ex, ...}
+const T = { api: null, user: null, students: [], exercises: [], subs: [], err: null };
+let EX = null; // tarefa aberta no laboratório / nos blocos: {mode:'author'|'student'|'try', kind, ex, ...}
 let draft = null; // tarefa sendo criada/editada pelo professor
 
 /* ------------------------------------------------------------------ */
@@ -86,10 +87,9 @@ $('#tuWho').onclick = e => {
 let loginView = 'pick', loginMsg = '';
 function renderLogin() {
   const s = $('#turma');
-  const demo = T.api && T.api.mode === 'demo' ? `<div class="tu-demo">Modo de teste: as contas ficam só neste navegador. Para usar com a turma, configure o Firebase (turma/COMO-CONFIGURAR.md).</div>` : '';
   if (T.err) { s.innerHTML = `<div class="tu-login"><div class="tu-card"><h2>Ops!</h2><p class="tu-err">${esc(T.err)}</p></div></div>`; return; }
   if (loginView === 'pick') {
-    s.innerHTML = `<div class="tu-login">${demo}<h2 class="tu-h">Quem é você?</h2><div class="tu-pick">
+    s.innerHTML = `<div class="tu-login"><h2 class="tu-h">Quem é você?</h2><div class="tu-pick">
       <button class="tu-big" data-v="student"><svg viewBox="0 0 120 120">${mascotSVG('happy')}</svg><b>Sou aluno</b></button>
       <button class="tu-big" data-v="teacher"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#E7EEF7"/><rect x="28" y="30" width="64" height="44" rx="6" fill="#1FB39A" stroke="#1E2944" stroke-width="4"/><path d="M38 44h30M38 56h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M60 74v18M44 98l16-6 16 6" stroke="#1E2944" stroke-width="4" stroke-linecap="round" fill="none"/></svg><b>Sou professor</b></button>
     </div></div>`;
@@ -97,38 +97,33 @@ function renderLogin() {
     return;
   }
   if (loginView === 'student') {
-    s.innerHTML = `<div class="tu-login">${demo}<form class="tu-card" id="tuFS" autocomplete="off">
+    s.innerHTML = `<div class="tu-login"><form class="tu-card" id="tuFS" autocomplete="off">
       <h2>Entrar</h2>
-      <label>Código da turma<input name="code" required maxlength="6" autocapitalize="characters" placeholder="ex.: K7P2" class="tu-code"></label>
-      <label>Seu nome de usuário<input name="login" required autocapitalize="none" placeholder="ex.: ana"></label>
-      <label>Senha<input name="pin" required type="password" inputmode="numeric" placeholder="●●●●●●"></label>
+      <label>Seu usuário<input name="login" required autocapitalize="none" placeholder="ex.: ana"></label>
+      <label>Senha<input name="pin" required type="password" inputmode="numeric" placeholder="●●●●"></label>
       <p class="tu-err">${esc(loginMsg)}</p>
       <div class="tu-row"><button type="button" class="ibtn" data-back>Voltar</button><button class="ibtn primary">Entrar</button></div>
-      <p class="tu-small">Quem dá o código e a senha é o professor.</p>
+      <p class="tu-small">Quem dá o usuário e a senha é o professor.</p>
     </form></div>`;
     const f = $('#tuFS');
     f.querySelector('[data-back]').onclick = () => { loginView = 'pick'; renderLogin(); };
-    f.onsubmit = e => { e.preventDefault(); const d = new FormData(f); busy(f, T.api.studentLogin(d.get('code'), d.get('login'), d.get('pin'))); };
+    f.onsubmit = e => { e.preventDefault(); const d = new FormData(f); busy(f, T.api.studentLogin(d.get('login'), d.get('pin'))); };
     return;
   }
-  const signup = loginView === 'signup';
-  s.innerHTML = `<div class="tu-login">${demo}<form class="tu-card" id="tuFT">
-    <h2>${signup ? 'Criar conta de professor' : 'Professor'}</h2>
-    ${signup ? '<label>Seu nome<input name="name" required placeholder="como os alunos te chamam"></label>' : ''}
-    <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
-    <label>Senha<input name="pass" type="password" required minlength="6" autocomplete="${signup ? 'new-password' : 'current-password'}"></label>
+  const first = T.api.needsTeacherPassword;
+  s.innerHTML = `<div class="tu-login"><form class="tu-card" id="tuFT">
+    <h2>${first ? 'Criar a senha do professor' : 'Professor'}</h2>
+    ${first ? '<p class="tu-small">Primeiro acesso: escolha a senha da Área do professor. Ela passa a valer para todos depois que você publicar o arquivo da turma.</p>' : ''}
+    <label>Senha<input name="pass" type="password" required minlength="4" autocomplete="${first ? 'new-password' : 'current-password'}"></label>
+    ${first ? '<label>Repita a senha<input name="pass2" type="password" required minlength="4" autocomplete="new-password"></label>' : ''}
     <p class="tu-err">${esc(loginMsg)}</p>
-    <div class="tu-row"><button type="button" class="ibtn" data-back>Voltar</button><button class="ibtn primary">${signup ? 'Criar conta' : 'Entrar'}</button></div>
-    <p class="tu-small">${signup ? 'Já tem conta? <a href="#" data-sw="teacher">Entrar</a>' : (T.api.mode === 'demo' ? 'Primeira vez? <a href="#" data-sw="signup">Criar conta</a> · ' : '') + '<a href="#" data-reset>Esqueci a senha</a>'}</p>
+    <div class="tu-row"><button type="button" class="ibtn" data-back>Voltar</button><button class="ibtn primary">${first ? 'Criar senha' : 'Entrar'}</button></div>
   </form></div>`;
   const f = $('#tuFT');
   f.querySelector('[data-back]').onclick = () => { loginView = 'pick'; renderLogin(); };
-  f.querySelectorAll('[data-sw]').forEach(a => a.onclick = e => { e.preventDefault(); loginView = a.dataset.sw; loginMsg = ''; renderLogin(); });
-  const rs = f.querySelector('[data-reset]');
-  if (rs) rs.onclick = async e => { e.preventDefault(); const em = f.email.value; if (!em) { loginMsg = 'Digite o e-mail primeiro.'; renderLogin(); return; }
-    try { await T.api.resetPassword(em); loginMsg = 'Enviei um e-mail para trocar a senha.'; } catch (x) { loginMsg = x.message; } renderLogin(); };
   f.onsubmit = e => { e.preventDefault(); const d = new FormData(f);
-    busy(f, signup ? T.api.teacherSignup(d.get('name'), d.get('email'), d.get('pass')) : T.api.teacherLogin(d.get('email'), d.get('pass'))); };
+    if (first && d.get('pass') !== d.get('pass2')) { f.querySelector('.tu-err').textContent = 'As duas senhas não são iguais.'; return; }
+    busy(f, first ? T.api.setTeacherPassword(d.get('pass')) : T.api.teacherLogin(d.get('pass'))); };
 }
 async function busy(form, p) {
   const b = form.querySelector('.primary'); b.disabled = true;
@@ -140,8 +135,7 @@ async function onUser(u) {
   const w = $('#tuWho');
   w.querySelector('span').textContent = u ? (u.name || 'Conta').split(' ')[0] : 'Entrar';
   w.classList.toggle('in', !!u);
-  if (u && u.role === 'none') { T.err = u.error || 'Esta conta não é de aluno nem de professor.'; }
-  if (u && u.role !== 'none') { await refresh(); }
+  if (u) await refresh();
   if (cur === 'turma' && u) { if (u.role === 'teacher') openProf(); else show('home'); }
   else if (cur === 'prof' && (!u || u.role !== 'teacher')) show('home');
   else if (cur === 'home') renderTurmaHome();
@@ -150,12 +144,8 @@ async function onUser(u) {
 async function refresh() {
   if (!T.user) return;
   try {
-    if (T.user.role === 'teacher') {
-      [T.students, T.exercises, T.subs] = await Promise.all([T.api.listStudents(), T.api.listExercises(), T.api.listSubmissions()]);
-      T.students.sort((a, b) => a.name.localeCompare(b.name));
-    } else {
-      [T.exercises, T.subs] = await Promise.all([T.api.listExercises(), T.api.listSubmissions()]);
-    }
+    if (T.user.role === 'teacher') [T.students, T.exercises] = await Promise.all([T.api.listStudents(), T.api.listExercises()]);
+    else [T.exercises, T.subs] = await Promise.all([T.api.listExercises(), T.api.listSubmissions()]);
     T.exercises.sort((a, b) => (b.created || 0) - (a.created || 0));
   } catch (e) { console.warn(e); toastTop(e.message); }
 }
@@ -167,55 +157,62 @@ function toastTop(t) { const e = el(`<div class="tu-toast">${esc(t)}</div>`); do
 function renderTurmaHome() {
   const box = $('#turmaHome'); if (!box) return;
   const u = T.user;
-  if (!u || u.role === 'none') { box.innerHTML = ''; return; }
+  if (!u) { box.innerHTML = ''; return; }
   if (u.role === 'teacher') {
-    const fresh = T.subs.filter(s => !s.fbAt || s.at > s.fbAt).length;
-    box.innerHTML = `<button class="tu-profbtn" id="tuOpenProf"><span class="tu-pic">${ICO.edit}</span><span><b>Área do professor</b><small>Turma ${esc(u.code)} · ${T.students.length} alunos · ${T.exercises.length} tarefas</small></span>${fresh ? `<span class="tu-badge">${fresh} nova${fresh > 1 ? 's' : ''}</span>` : ''}</button>`;
+    box.innerHTML = `<button class="tu-profbtn" id="tuOpenProf"><span class="tu-pic">${ICO.edit}</span><span><b>Área do professor</b><small>${T.students.length} alunos · ${T.exercises.length} tarefas</small></span>${T.api.unpublished ? '<span class="tu-badge">falta publicar</span>' : ''}</button>`;
     $('#tuOpenProf').onclick = openProf; return;
   }
   const subOf = id => T.subs.find(s => s.eid === id);
-  box.innerHTML = `<div class="tu-hw"><div class="tu-hwhead"><h2>Minhas tarefas</h2><button class="ibtn" id="tuRef" aria-label="Atualizar">${ICO.reset}</button></div>
+  box.innerHTML = `<div class="tu-hw"><div class="tu-hwhead"><h2>Minhas tarefas</h2></div>
     ${T.exercises.length ? `<div class="tu-hwgrid">${T.exercises.map(ex => { const s = subOf(ex.id); return `<button class="tu-hwcard ${statusCls(s)}" data-e="${ex.id}">
-      <span class="tu-kind">${KIND_ICO[ex.kind]()}</span><b>${esc(ex.title)}</b>${statusTag(s, ex)}${s && s.feedback && s.fbAt > (s.seenFb || 0) ? '<span class="tu-badge">recado</span>' : ''}</button>`; }).join('')}</div>`
+      <span class="tu-kind">${KIND_ICO[ex.kind]()}</span><b>${esc(ex.title)}</b>${statusTag(s)}</button>`; }).join('')}</div>`
       : `<p class="tu-small">Nenhuma tarefa por enquanto. Que tal uma missão?</p>`}</div>`;
   box.querySelectorAll('.tu-hwcard').forEach(b => b.onclick = () => openTask(T.exercises.find(e => e.id === b.dataset.e)));
-  $('#tuRef').onclick = async () => { await refresh(); renderTurmaHome(); };
 }
-const statusCls = s => !s ? 'new' : (s.ok || s.grade === 'ok') ? 'ok' : s.grade === 'redo' ? 'redo' : 'sent';
+const statusCls = s => !s ? 'new' : (s.ok || s.everOk) ? 'ok' : 'sent';
 function statusTag(s) {
   if (!s) return '<span class="tu-tag new">nova</span>';
-  if (s.grade === 'ok' || s.ok) return '<span class="tu-tag ok">✓ certo</span>';
-  if (s.grade === 'redo') return '<span class="tu-tag redo">refazer</span>';
-  return '<span class="tu-tag sent">enviada</span>';
+  if (s.ok || s.everOk) return '<span class="tu-tag ok">✓ certo</span>';
+  if (s.ok === null) return '<span class="tu-tag ok">feita</span>';
+  return '<span class="tu-tag sent">tentando</span>';
 }
 
 /* ------------------------------------------------------------------ */
 /* área do professor                                                   */
 /* ------------------------------------------------------------------ */
+const REPO_UPLOAD = 'https://github.com/gustavotoigo-max/jogos-eletronica/upload/main/turma';
 let profView = 'list', profTab = 'tasks', profEx = null;
 async function openProf() {
   if (!T.user || T.user.role !== 'teacher') { loginView = 'teacher'; renderLogin(); show('turma'); return; }
-  profView = 'list'; show('prof'); renderProf(); await refresh(); if (cur === 'prof' && profView === 'list') renderProf();
+  profView = 'list'; show('prof'); await refresh(); if (cur === 'prof') renderProf();
+}
+function publishBox() {
+  if (!T.api.unpublished) return `<div class="tu-pub ok">${ICO.check}<span>Tudo publicado. Os alunos estão vendo a versão atual.</span></div>`;
+  return `<div class="tu-pub"><div><b>Falta publicar.</b> As mudanças estão só neste navegador. Para os alunos verem:
+      <ol><li>Clique em <b>Baixar dados.json</b>.</li><li>Abra a <a href="${REPO_UPLOAD}" target="_blank" rel="noopener">pasta turma no GitHub</a>, arraste o arquivo e clique em <b>Commit changes</b>.</li><li>Em um ou dois minutos o site atualiza.</li></ol></div>
+    <button class="ibtn go" id="tuExport">${ICO.send}Baixar dados.json</button></div>`;
+}
+function exportFile() {
+  const blob = new Blob([T.api.exportFile()], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dados.json'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function renderProf() {
-  const s = $('#prof'); const u = T.user; if (!u) return;
-  const demo = T.api.mode === 'demo' ? `<div class="tu-demo">Modo de teste: tudo fica só neste navegador. Para a turma usar de verdade, configure o Firebase (turma/COMO-CONFIGURAR.md).</div>` : '';
+  const s = $('#prof'); if (!T.user) return;
   if (profView === 'form') return renderForm();
   if (profView === 'ex') return renderExDetail();
-  s.innerHTML = `${demo}<div class="listhead tu-profhead"><h2>Área do professor</h2><span class="tu-codebox">Código da turma <b>${esc(u.code)}</b></span></div>
+  s.innerHTML = `<div class="listhead tu-profhead"><h2>Área do professor</h2></div>${publishBox()}
     <div class="seg tu-tabs"><button data-t="tasks" class="${profTab === 'tasks' ? 'on' : ''}">Tarefas</button><button data-t="students" class="${profTab === 'students' ? 'on' : ''}">Alunos (${T.students.length})</button></div>
     <div id="tuTab"></div>`;
+  const ex = $('#tuExport'); if (ex) ex.onclick = exportFile;
   s.querySelectorAll('.tu-tabs button').forEach(b => b.onclick = () => { profTab = b.dataset.t; renderProf(); });
   if (profTab === 'students') renderStudents(); else renderTasks();
 }
 function renderTasks() {
   const box = $('#tuTab');
   box.innerHTML = `<div class="tu-row tu-new"><button class="ibtn primary" data-k="circuit">${ICO.plus}Tarefa de circuito</button><button class="ibtn primary" data-k="code">${ICO.plus}Tarefa de blocos</button></div>
-    ${T.exercises.length ? `<div class="tu-list">${T.exercises.map(ex => { const subs = T.subs.filter(s => s.eid === ex.id); const ok = subs.filter(s => s.ok || s.grade === 'ok').length;
-      const fresh = subs.filter(s => !s.fbAt || s.at > s.fbAt).length;
-      return `<button class="tu-item" data-e="${ex.id}"><span class="tu-kind">${KIND_ICO[ex.kind]()}</span><span class="tu-grow"><b>${esc(ex.title)}</b><small>${CHECK_OPTS[ex.check || 0].t} · para ${(ex.to || []).length} aluno${(ex.to || []).length === 1 ? '' : 's'}</small></span>
-        <span class="tu-count" title="respostas">${subs.length}/${(ex.to || []).length}</span><span class="tu-count ok" title="certas">✓ ${ok}</span>${fresh ? `<span class="tu-badge">${fresh} nova${fresh > 1 ? 's' : ''}</span>` : ''}</button>`; }).join('')}</div>`
-      : `<p class="tu-small">Nenhuma tarefa ainda. Crie a primeira: escreva o enunciado, monte o circuito (ou os blocos) e envie.</p>`}`;
+    ${T.exercises.length ? `<div class="tu-list">${T.exercises.map(ex => `<button class="tu-item" data-e="${ex.id}"><span class="tu-kind">${KIND_ICO[ex.kind]()}</span><span class="tu-grow"><b>${esc(ex.title)}</b><small>${CHECK_OPTS[ex.check || 0].t} · ${ex.toAll ? 'todos os alunos' : (ex.to || []).length + ' aluno' + ((ex.to || []).length === 1 ? '' : 's')}</small></span></button>`).join('')}</div>`
+      : `<p class="tu-small">Nenhuma tarefa ainda. Crie a primeira: escreva o enunciado, monte o circuito (ou os blocos) e salve.</p>`}`;
   box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => newDraft(b.dataset.k));
   box.querySelectorAll('.tu-item').forEach(b => b.onclick = () => { profEx = b.dataset.e; profView = 'ex'; renderProf(); });
 }
@@ -223,30 +220,32 @@ function renderStudents() {
   const box = $('#tuTab');
   box.innerHTML = `<form class="tu-row tu-addst" id="tuAdd"><input name="n" placeholder="Nome do aluno" required maxlength="40"><button class="ibtn primary">${ICO.plus}Adicionar</button>
       ${T.students.length ? `<button type="button" class="ibtn" id="tuPrint">${ICO.print}Imprimir cartões</button>` : ''}</form>
-    <p class="tu-small">Cada aluno recebe um nome de usuário e uma senha de 6 números. Ele entra com o código da turma <b>${esc(T.user.code)}</b>.</p>
+    <p class="tu-small">Cada aluno recebe um usuário e uma senha de 4 números. As senhas aparecem só neste navegador; se perder uma, clique em “nova senha”.</p>
     ${T.students.length ? `<table class="tu-table"><thead><tr><th>Nome</th><th>Usuário</th><th>Senha</th><th></th></tr></thead><tbody>
-      ${T.students.map(s => `<tr><td>${esc(s.name)}</td><td><code>${esc(s.login)}</code></td><td><code>${esc(s.pin)}</code></td><td><button class="ibtn tu-mini" data-del="${s.id}" aria-label="Remover">${ICO.trash}</button></td></tr>`).join('')}
+      ${T.students.map(s => `<tr><td>${esc(s.name)}</td><td><code>${esc(s.login)}</code></td><td>${s.pin ? `<code>${esc(s.pin)}</code>` : ''} <button class="ibtn tu-mini2" data-pin="${s.id}">nova senha</button></td><td><button class="ibtn tu-mini" data-del="${s.id}" aria-label="Remover">${ICO.trash}</button></td></tr>`).join('')}
     </tbody></table>` : ''}`;
   const f = $('#tuAdd');
   f.onsubmit = async e => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; f.querySelector('.primary').disabled = true;
-    try { const st = await T.api.addStudent(n, T.students); T.students.push(st); T.students.sort((a, b) => a.name.localeCompare(b.name)); sfx('place'); }
-    catch (x) { toastTop(x.message); }
+    try { await T.api.addStudent(n); await refresh(); sfx('place'); } catch (x) { toastTop(x.message); }
     renderProf(); setTimeout(() => { const i = $('#tuAdd input'); if (i) i.focus(); }, 0); };
   const pr = $('#tuPrint'); if (pr) pr.onclick = printCards;
+  box.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
+    if (!confirm('Criar uma senha nova para este aluno? A antiga deixa de valer quando você publicar.')) return;
+    await T.api.newPin(b.dataset.pin); await refresh(); renderProf(); });
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const st = T.students.find(s => s.id === b.dataset.del);
-    if (!confirm(`Remover ${st.name} da turma? As respostas dele continuam guardadas.`)) return;
-    try { await T.api.removeStudent(st.id); T.students = T.students.filter(s => s !== st); } catch (x) { toastTop(x.message); }
+    if (!confirm(`Remover ${st.name} da turma?`)) return;
+    try { await T.api.removeStudent(st.id); await refresh(); } catch (x) { toastTop(x.message); }
     renderProf();
   });
 }
 function printCards() {
   const site = location.href.split('#')[0];
   const w = window.open('', '_blank'); if (!w) return;
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>Cartões da turma ${esc(T.user.code)}</title><style>
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Cartões da turma</title><style>
     body{font-family:system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
     .c{border:2px dashed #999;border-radius:14px;padding:14px;break-inside:avoid}.c h3{margin:0 0 6px}.c p{margin:3px 0;font-size:16px}.c b{font-family:monospace;font-size:20px}
-    small{color:#666}</style>${T.students.map(s => `<div class="c"><h3>⚡ ${esc(s.name)}</h3><p>Turma: <b>${esc(T.user.code)}</b></p><p>Usuário: <b>${esc(s.login)}</b></p><p>Senha: <b>${esc(s.pin)}</b></p><small>${esc(site)}</small></div>`).join('')}<script>print()<\/script>`);
+    small{color:#666}</style>${T.students.map(s => `<div class="c"><h3>⚡ ${esc(s.name)}</h3><p>Usuário: <b>${esc(s.login)}</b></p><p>Senha: <b>${esc(s.pin || '(crie uma nova)')}</b></p><small>${esc(site)}</small></div>`).join('')}<script>print()<\/script>`);
   w.document.close();
 }
 
@@ -282,12 +281,12 @@ function renderForm() {
     </div>
     ${circ ? `<div class="tu-lbl">Peças que o aluno pode pegar<div class="tu-pal">${PAL_ALL.map((p, i) => p.h ? `<div class="tu-palh">${esc(p.h)}</div>` : `<label class="tu-pp"><input type="checkbox" name="pal" value="${i}" ${d.palette.includes(i) ? 'checked' : ''}>${mini(p.type, Object.assign({ closed: p.type === 'sw' }, p), { on: true, b: p.type === 'led' ? .8 : 0 })}<span>${palName(p)}</span></label>`).join('')}</div>
       <div class="tu-row"><button type="button" class="ibtn tu-mini2" data-pal="all">Todas</button><button type="button" class="ibtn tu-mini2" data-pal="none">Nenhuma</button></div></div>` : ''}
-    <div class="tu-lbl">Enviar para
+    <div class="tu-lbl">Para quem
       <label class="tu-chk"><input type="checkbox" name="toAll" ${d.toAll ? 'checked' : ''}> Todos os alunos (${T.students.length})</label>
       <div class="tu-who2" ${d.toAll ? 'hidden' : ''}>${T.students.map(st => `<label class="chip"><input type="checkbox" name="to" value="${st.id}" ${d.to.includes(st.id) ? 'checked' : ''}>${esc(st.name)}</label>`).join('') || '<span class="tu-small">Cadastre alunos na aba Alunos.</span>'}</div>
     </div>
     <p class="tu-err" id="tuFormErr"></p>
-    <div class="tu-row"><button type="button" class="ibtn" id="tuCancel">Cancelar</button><button class="ibtn go">${ICO.send}${d.id ? 'Salvar e enviar' : 'Enviar aos alunos'}</button></div>
+    <div class="tu-row"><button type="button" class="ibtn" id="tuCancel">Cancelar</button><button class="ibtn go">${ICO.check}Salvar tarefa</button></div>
   </form>`;
   const f = $('#tuForm');
   const readForm = () => {
@@ -306,37 +305,33 @@ function renderForm() {
     const err = $('#tuFormErr');
     if (!d.title.trim()) { err.textContent = 'Dê um título para a tarefa.'; return; }
     if (d.check && !hasSol) { err.textContent = 'Para corrigir sozinho, monte a resposta certa (botão Montar, passo 2).'; return; }
-    const to = d.toAll ? T.students.map(s => s.id) : d.to;
-    if (!to.length) { err.textContent = T.students.length ? 'Escolha pelo menos um aluno.' : 'Cadastre alunos na aba Alunos antes de enviar.'; return; }
+    const to = d.toAll ? [] : d.to;
+    if (!d.toAll && !to.length) { err.textContent = 'Escolha pelo menos um aluno (ou marque “Todos”).'; return; }
     const ex = Object.assign({}, d, { to, title: d.title.trim(), statement: d.statement.trim(),
       start: JSON.stringify(d.start || null), solution: JSON.stringify(d.solution || null), expected: JSON.stringify(d.expected || null) });
     f.querySelector('.go').disabled = true;
-    try { const saved = await T.api.saveExercise(ex); const i = T.exercises.findIndex(x => x.id === saved.id); if (i >= 0) T.exercises[i] = saved; else T.exercises.unshift(saved);
-      sfx('win'); toastTop(`Tarefa enviada para ${to.length} aluno${to.length > 1 ? 's' : ''}!`); draft = null; profEx = saved.id; profView = 'ex'; renderProf(); }
+    try { const saved = await T.api.saveExercise(ex); await refresh();
+      sfx('win'); toastTop('Tarefa salva! Publique o arquivo para os alunos verem.'); draft = null; profEx = saved.id; profView = 'ex'; renderProf(); }
     catch (x) { err.textContent = x.message; f.querySelector('.go').disabled = false; }
   };
 }
 
-/* ---- detalhe da tarefa: respostas dos alunos ---- */
+/* ---- detalhe da tarefa ---- */
 function renderExDetail() {
   const ex = T.exercises.find(e => e.id === profEx); if (!ex) { profView = 'list'; return renderProf(); }
   const s = $('#prof');
-  const rows = (ex.to || []).map(sid => { const st = T.students.find(x => x.id === sid); const sub = T.subs.find(x => x.eid === ex.id && x.sid === sid); return { sid, st, sub, name: st ? st.name : (sub ? sub.name : 'aluno removido') }; });
+  const who = ex.toAll ? 'Todos os alunos' : (ex.to || []).map(l => { const st = T.students.find(x => x.id === l); return st ? st.name : l; }).join(', ') || 'ninguém';
   s.innerHTML = `<div class="listhead"><span class="tu-kind big">${KIND_ICO[ex.kind]()}</span><h2>${esc(ex.title)}</h2></div>
     <div class="tu-statement">${esc(ex.statement) || '<i>sem enunciado</i>'}</div>
+    <p class="tu-small">Para: ${esc(who)}</p>
     <div class="tu-row" style="margin:10px 0 16px"><span class="pill">${CHECK_OPTS[ex.check || 0].t}</span>
-      <button class="ibtn" id="tuTry">${ICO.eye}Testar como aluno</button><button class="ibtn" id="tuEdit">${ICO.edit}Editar</button><button class="ibtn" id="tuDel">${ICO.trash}Excluir</button><button class="ibtn" id="tuRef2" aria-label="Atualizar">${ICO.reset}</button></div>
-    <table class="tu-table"><thead><tr><th>Aluno</th><th>Situação</th><th>Tentativas</th><th>Enviou</th><th></th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${statusTag(r.sub)}${r.sub && r.sub.sawAnswer ? ' <span class="tu-tag sent" title="abriu a resposta certa">viu resposta</span>' : ''}${r.sub && r.sub.everOk && !r.sub.ok ? ' <span class="tu-small">(já acertou antes)</span>' : ''}</td>
-      <td>${r.sub ? r.sub.tries || 1 : '–'}</td><td>${r.sub ? when(r.sub.at) : '–'}</td>
-      <td>${r.sub ? `<button class="ibtn tu-mini2" data-sub="${r.sub.id}">${ICO.eye}Ver resposta</button>` : ''}</td></tr>`).join('')}
-    </tbody></table>`;
+      <button class="ibtn" id="tuTry">${ICO.eye}Testar como aluno</button><button class="ibtn" id="tuEdit">${ICO.edit}Editar</button><button class="ibtn" id="tuDel">${ICO.trash}Excluir</button></div>
+    ${publishBox()}`;
+  const exb = $('#tuExport'); if (exb) exb.onclick = exportFile;
   $('#tuEdit').onclick = () => editDraft(ex);
   $('#tuTry').onclick = () => openTask(ex, 'try');
-  $('#tuRef2').onclick = async () => { await refresh(); renderProf(); };
-  $('#tuDel').onclick = async () => { if (!confirm('Excluir esta tarefa? Os alunos deixam de vê-la.')) return;
-    try { await T.api.deleteExercise(ex.id); T.exercises = T.exercises.filter(e => e !== ex); profView = 'list'; renderProf(); } catch (x) { toastTop(x.message); } };
-  s.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => openReview(ex, T.subs.find(x => x.id === b.dataset.sub)));
+  $('#tuDel').onclick = async () => { if (!confirm('Excluir esta tarefa?')) return;
+    try { await T.api.deleteExercise(ex.id); await refresh(); profView = 'list'; renderProf(); } catch (x) { toastTop(x.message); } };
 }
 
 /* ------------------------------------------------------------------ */
@@ -472,7 +467,6 @@ function openTask(rawEx, how) {
   const saved = sub && sub.data ? JSON.parse(sub.data) : null;
   if (circ) { renderPal(palFor(ex.palette)); if (saved) loadBoard(saved); else loadBoard(ex.start, !!ex.fixStart); if (saved && ex.fixStart) markFixed(ex.start); }
   else setProg(saved || ex.start);
-  if (sub && sub.feedback && sub.fbAt > (sub.seenFb || 0) && T.api && how !== 'try') { T.api.setFeedback(sub.id, { seenFb: Date.now() }).catch(() => {}); sub.seenFb = Date.now(); }
   renderStudentBar();
 }
 function markFixed(start) {
@@ -484,19 +478,18 @@ function markFixed(start) {
 }
 function renderStudentBar(result) {
   const { ex, sub, mode } = EX, lvl = +ex.check || 0, circ = ex.kind === 'circuit';
-  const fb = sub && sub.feedback ? `<div class="tu-fb"><b>Recado do professor:</b> ${esc(sub.feedback)}</div>` : '';
   const goal = lvl >= 2 && !circ && ex.expected ? expStrips(ex.expected, ex.timeCounts, result && result.got) : '';
-  exBar.innerHTML = `${barStatement(ex)}${fb}
+  exBar.innerHTML = `${barStatement(ex)}
     <div class="tu-exfoot"><svg class="mascot" viewBox="0 0 120 120" id="tuMascot"></svg><div class="bubble" id="tuBubble"></div>
       <div class="tu-row">
         ${circ ? `<button class="ibtn" id="tuRestart" aria-label="Recomeçar">${ICO.reset}</button>` : ''}
         ${lvl >= 3 ? `<button class="ibtn" id="tuAnswer">${ICO.eye}Ver resposta</button>` : ''}
-        ${circ ? `<button class="ibtn go" id="tuSend">${ICO.send}${lvl ? 'Conferir e enviar' : 'Enviar'}</button>` : (lvl ? '' : `<button class="ibtn go" id="tuSend">${ICO.send}Enviar</button>`)}
+        ${circ ? `<button class="ibtn go" id="tuSend">${ICO.check}${lvl ? 'Conferir' : 'Terminei'}</button>` : (lvl ? '' : `<button class="ibtn go" id="tuSend">${ICO.check}Terminei</button>`)}
       </div></div>
     <div id="tuResult">${goal}${result && result.html ? result.html : ''}</div>`;
   $('#tuMascot').innerHTML = mascotSVG(result ? (result.ok ? 'wow' : 'oops') : 'happy');
-  $('#tuBubble').textContent = result ? result.msg : (mode === 'try' ? 'Modo de teste: nada é enviado.' :
-    lvl ? (circ ? 'Monte e aperte “Conferir e enviar”.' : 'Monte o programa e aperte Rodar: eu confiro e envio.') : (sub ? 'Já enviado. Pode melhorar e enviar de novo.' : 'Quando terminar, aperte Enviar.'));
+  $('#tuBubble').textContent = result ? result.msg : (mode === 'try' ? 'Testando como aluno.' :
+    lvl ? (circ ? 'Monte e aperte “Conferir”.' : 'Monte o programa e aperte Rodar: eu confiro.') : (sub ? 'Você já terminou. Pode melhorar se quiser.' : 'Quando terminar, aperte Terminei.'));
   wireSpeak(ex);
   const rs = $('#tuRestart'); if (rs) rs.onclick = () => { loadBoard(ex.start, !!ex.fixStart); renderStudentBar(); };
   const an = $('#tuAnswer'); if (an) an.onclick = showAnswer;
@@ -577,7 +570,7 @@ function circuitHTML(r, lvl) {
 }
 function circuitMsg(r, lvl) { return cap(circuitMsg0(r, lvl)); }
 function circuitMsg0(r, lvl) {
-  if (r.ok) return 'Certinho! Enviado para o professor.';
+  if (r.ok) return 'Certinho! Circuito funcionando.';
   if (lvl < 2) return 'Ainda não está certo. Tente de novo!';
   if (r.problems.length) return r.problems[0];
   const row = r.rows.find(x => !x.ok);
@@ -591,7 +584,7 @@ async function checkCircuitAndSend() {
   const { ex, mode } = EX, lvl = +ex.check || 0;
   const data = JSON.stringify(boardState());
   if (!lvl) {
-    if (await doSubmit({ data, ok: null })) { sfx('win'); renderStudentBar({ ok: true, msg: mode === 'student' ? 'Enviado! O professor vai olhar.' : 'Modo de teste: nada foi enviado.' }); }
+    if (await doSubmit({ data, ok: null })) { sfx('win'); renderStudentBar({ ok: true, msg: 'Muito bem! Mostre para o professor.' }); }
     return;
   }
   if (!ex.solution) { renderStudentBar({ ok: false, msg: 'Esta tarefa ainda não tem resposta certa.' }); return; }
@@ -604,7 +597,7 @@ async function checkCircuitAndSend() {
   } else renderOver();
   const sent = await doSubmit({ data, ok: r.ok });
   if (r.ok) { sfx('win'); confetti(); } else sfx('bad');
-  renderStudentBar({ ok: r.ok, msg: circuitMsg(r, lvl) + (r.ok || !sent || mode !== 'student' ? '' : ' (enviado; pode tentar de novo)'), html: circuitHTML(r, lvl) });
+  renderStudentBar({ ok: r.ok, msg: circuitMsg(r, lvl), html: circuitHTML(r, lvl) });
 }
 
 /* ------------------------------------------------------------------ */
@@ -640,15 +633,14 @@ function codeJudge(tr) {
     draft.expected = t; draft.solutionProg = clone(C.prog); draft.solutionProgRec = clone(C.prog);
     sfx('win'); renderAuthorBar(); return;
   }
-  if (EX.mode === 'review') { renderReviewBar(t); return; }
   sendCode(t);
 }
 async function sendCode(t) {
   const { ex, mode } = EX, lvl = +ex.check || 0, data = JSON.stringify(C.prog);
   if (!lvl) {
-    if (t) { renderStudentBar({ ok: true, msg: 'Quando estiver pronto, aperte Enviar.' }); return; }
+    if (t) { renderStudentBar({ ok: true, msg: 'Quando estiver pronto, aperte Terminei.' }); return; }
     if (!C.prog.length) { renderStudentBar({ ok: false, msg: 'Arraste blocos para o programa primeiro!' }); return; }
-    if (await doSubmit({ data, ok: null })) { sfx('win'); renderStudentBar({ ok: true, msg: mode === 'student' ? 'Enviado! O professor vai olhar.' : 'Modo de teste: nada foi enviado.' }); }
+    if (await doSubmit({ data, ok: null })) { sfx('win'); renderStudentBar({ ok: true, msg: 'Muito bem! Mostre para o professor.' }); }
     return;
   }
   const exp = ex.expected; if (!exp) { renderStudentBar({ ok: false, msg: 'Esta tarefa ainda não tem resposta certa.' }); return; }
@@ -658,38 +650,10 @@ async function sendCode(t) {
   await doSubmit({ data, ok });
   if (ok) { sfx('win'); confetti(); } else sfx('bad');
   const noWait = !ok && bad.some(k => k !== 'notes' && (exp[k] || []).length > 1 && (t[k] || []).length <= 1);
-  const msg = ok ? 'Perfeito! A placa fez igualzinho. Enviado!' : lvl < 2 ? 'Ainda não está certo. Tente de novo!' :
+  const msg = ok ? 'Perfeito! A placa fez igualzinho.' : lvl < 2 ? 'Ainda não está certo. Tente de novo!' :
     exp.btn && !t.btn ? 'Rode e aperte o botão A na placa!' : noWait ? 'Tudo aconteceu rápido demais. Use o bloco esperar.' :
       `Olhe ${bad.map(k => CHAN_N[k].toLowerCase()).join(' e ')}: os quadrinhos vermelhos mostram o que está diferente.`;
   renderStudentBar({ ok, msg, got: lvl >= 2 ? t : null });
-}
-
-/* ------------------------------------------------------------------ */
-/* professor vendo a resposta de um aluno                              */
-/* ------------------------------------------------------------------ */
-function openReview(rawEx, sub) {
-  const ex = parseEx(rawEx);
-  enterEx({ mode: 'review', kind: ex.kind, ex, sub, back: 'prof' });
-  const data = sub.data ? JSON.parse(sub.data) : null;
-  if (ex.kind === 'circuit') { renderPal([]); loadBoard(data || emptyCirc()); }
-  else setProg(data);
-  renderReviewBar();
-}
-function renderReviewBar(trace) {
-  const { ex, sub } = EX, circ = ex.kind === 'circuit';
-  let auto = '';
-  if (circ && ex.solution) { const r = checkCircuit(ex.solution, L.comps, L.wires); auto = `<p class="tu-help">Conferência automática: <b>${r.ok ? '✓ certo' : '✗ ' + esc(circuitMsg(r, 2))}</b></p>${circuitHTML(r, 2)}`; }
-  if (!circ && trace && ex.expected) auto = expStrips(ex.expected, ex.timeCounts, trace);
-  if (!circ && !trace) auto = `<p class="tu-help">Aperte <b>Rodar</b> para ver o programa do aluno funcionando${ex.expected ? ' e comparar com a resposta' : ''}.</p>`;
-  exBar.innerHTML = `<div class="tu-exhead"><h3>Resposta de ${esc(sub.name)}</h3><span class="tu-small">${esc(ex.title)} · ${sub.tries || 1} tentativa${(sub.tries || 1) > 1 ? 's' : ''} · ${when(sub.at)}</span>${sub.sawAnswer ? '<span class="tu-tag sent">viu a resposta</span>' : ''}</div>
-    ${auto}
-    <form class="tu-review" id="tuRev"><textarea name="fb" rows="2" maxlength="500" placeholder="Recado para ${esc(sub.name)} (opcional)">${esc(sub.feedback || '')}</textarea>
-      <div class="tu-row"><button type="button" class="ibtn" data-g="redo">Pedir para refazer</button><button type="button" class="ibtn go" data-g="ok">${ICO.check}Está certo</button></div></form>`;
-  exBar.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
-    const fb = { feedback: $('#tuRev').fb.value.trim(), grade: b.dataset.g };
-    try { await T.api.setFeedback(sub.id, fb); Object.assign(sub, fb, { fbAt: Date.now() }); sfx('win'); toastTop('Recado salvo!'); exitEx('prof'); profView = 'ex'; renderProf(); }
-    catch (x) { toastTop(x.message); }
-  });
 }
 
 /* ------------------------------------------------------------------ */
