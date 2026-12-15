@@ -24,7 +24,7 @@ Essas chaves podem ficar públicas no GitHub: quem protege os dados são as regr
 
 **Professor:** botão **Entrar** (canto de cima) → *Sou professor* → e-mail e senha do passo 3. A Área do professor tem três abas:
 
-- **Alunos:** digite o nome (e, se quiser, o usuário) e clique em **Criar login**. Cada aluno recebe um usuário e uma senha de 6 números, que ficam visíveis para você. **Imprimir cartões** gera um cartãozinho por aluno. Também dá para trocar o nome, gerar **nova senha** ou remover o aluno (apaga o login, as respostas e as estrelas dele). A tabela mostra as estrelas de cada um e o último acesso.
+- **Alunos:** digite o nome e, se quiser, o usuário e a senha (pelo menos 6 letras ou números), e clique em **Criar login**. Em branco, o site cria o usuário pelo primeiro nome e uma senha de 6 números. A senha fica visível para você. **Imprimir cartões** gera um cartãozinho por aluno. Também dá para trocar o nome, trocar a senha (**Nova senha**: digite a que quiser ou deixe em branco para o site criar) ou remover o aluno (apaga o login, as respostas e as estrelas dele). A tabela mostra as estrelas de cada um e o último acesso.
 - **Tarefas:** três tipos, cada um enviado para **todos** (inclusive quem entrar depois) ou para os **alunos que você marcar**:
   - **Atividades do site:** escolha missões, desafios de blocos, jogos do treino e desafios de ciências. O aluno vê a lista na tarefa, abre cada um com um clique, e a tarefa fica pronta quando ele ganha estrelas em todos.
   - **Tarefa de circuito** e **Tarefa de blocos:** você escreve o enunciado (o aluno pode ouvir em voz alta), monta o que o aluno recebe e a resposta certa, e escolhe a correção automática (desligada, só certo/errado, mostra onde errou, ou mostra também a resposta). Você vê quem enviou, quantas tentativas, abre a resposta de cada aluno, deixa um recado e marca *Está certo* ou *Pedir para refazer*.
@@ -40,4 +40,4 @@ O sistema compara o circuito do aluno com a sua resposta testando **todas as pos
 
 - Senhas de login ficam no Firebase Authentication (do Google), nunca no GitHub.
 - O aluno só lê as tarefas enviadas para ele, as próprias respostas e as próprias estrelas; não vê nada de outro aluno e não consegue criar contas.
-- A senha de 6 números do aluno fica guardada também no banco, visível só para você, para poder imprimir os cartões e trocar a senha sem precisar de e-mail.
+- A senha do aluno fica guardada também no banco, visível só para você, para poder imprimir os cartões e trocar a senha sem precisar de e-mail.

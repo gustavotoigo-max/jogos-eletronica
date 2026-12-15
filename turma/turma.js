@@ -231,7 +231,7 @@ function renderLogin() {
     s.innerHTML = `<div class="tu-login">${demoNote()}<form class="tu-card" id="tuFS" autocomplete="off">
       <h2>Entrar</h2>
       <label>Seu usuário<input name="login" required autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex.: ana"></label>
-      <label>Senha<input name="pin" required type="password" inputmode="numeric" placeholder="●●●●●●"></label>
+      <label>Senha<input name="pin" required type="password" autocapitalize="none" autocomplete="off" placeholder="●●●●●●"></label>
       <p class="tu-err">${esc(loginMsg)}</p>
       <div class="tu-row"><button type="button" class="ibtn" data-back>Voltar</button><button class="ibtn primary">Entrar</button></div>
       <p class="tu-small">Quem dá o usuário e a senha é o professor. Suas estrelas ficam guardadas e aparecem em qualquer computador.</p>
@@ -376,9 +376,9 @@ function renderTasks() {
 }
 function renderStudents() {
   const box = $('#tuTab');
-  box.innerHTML = `<form class="tu-row tu-addst" id="tuAdd"><input name="n" placeholder="Nome do aluno" required maxlength="40"><input name="u" placeholder="usuário (opcional)" maxlength="20" class="tu-user" autocapitalize="none"><button class="ibtn primary">${ICO.plus}Criar login</button>
+  box.innerHTML = `<form class="tu-row tu-addst" id="tuAdd"><input name="n" placeholder="Nome do aluno" required maxlength="40"><input name="u" placeholder="usuário (opcional)" maxlength="20" class="tu-user" autocapitalize="none" autocomplete="off"><input name="p" placeholder="senha (opcional)" maxlength="30" class="tu-user" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="ibtn primary">${ICO.plus}Criar login</button>
       ${T.students.length ? `<button type="button" class="ibtn" id="tuPrint">${ICO.print}Imprimir cartões</button>` : ''}</form>
-    <p class="tu-small">Cada aluno recebe um usuário e uma senha de 6 números. O progresso dele fica salvo no servidor e aparece em qualquer computador.</p>
+    <p class="tu-small">Escolha o usuário e a senha (pelo menos 6 letras ou números) ou deixe em branco para o site criar: usuário pelo primeiro nome e senha de 6 números. O progresso dele fica salvo no servidor e aparece em qualquer computador.</p>
     ${T.students.length ? `<div class="tu-tablewrap"><table class="tu-table"><thead><tr><th>Nome</th><th>Usuário</th><th>Senha</th><th>Estrelas</th><th>Último acesso</th><th></th></tr></thead><tbody>
       ${T.students.map(s => { const p = T.progress.find(x => x.id === s.id), sm = summary(progOf(s.id));
         return `<tr><td><b>${esc(s.name)}</b></td><td><code>${esc(s.login)}</code></td><td><code>${esc(s.pin)}</code></td>
@@ -387,8 +387,9 @@ function renderStudents() {
         <td class="tu-acts"><button class="ibtn tu-mini2" data-ren="${s.id}">${ICO.edit}Nome</button><button class="ibtn tu-mini2" data-pin="${s.id}">${ICO.key}Nova senha</button><button class="ibtn tu-mini" data-del="${s.id}" aria-label="Remover ${esc(s.name)}">${ICO.trash}</button></td></tr>`; }).join('')}
     </tbody></table></div>` : ''}`;
   const f = $('#tuAdd');
-  f.onsubmit = async e => { e.preventDefault(); const n = f.n.value.trim(), u = f.u.value.trim(); if (!n) return; f.querySelector('.primary').disabled = true;
-    try { const st = await T.api.addStudent(n, u, T.students); T.students.push(st); T.students.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); sfx('place'); toastTop(`Login criado: ${st.login} / ${st.pin}`); }
+  f.onsubmit = async e => { e.preventDefault(); const n = f.n.value.trim(), u = f.u.value.trim(), pw = f.p.value.trim(); if (!n) return;
+    if (pw && pw.length < 6) { toastTop('A senha precisa ter pelo menos 6 letras ou números.'); return; } f.querySelector('.primary').disabled = true;
+    try { const st = await T.api.addStudent(n, u, T.students, pw); T.students.push(st); T.students.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); sfx('place'); toastTop(`Login criado: ${st.login} / ${st.pin}`); }
     catch (x) { toastTop(x.message); }
     renderProf(); setTimeout(() => { const i = $('#tuAdd input'); if (i) i.focus(); }, 0); };
   const pr = $('#tuPrint'); if (pr) pr.onclick = printCards;
@@ -398,8 +399,9 @@ function renderStudents() {
     try { await T.api.renameStudent(st, n); st.name = n.trim(); } catch (x) { toastTop(x.message); } renderProf(); });
   box.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
     const st = find(b.dataset.pin);
-    if (!confirm(`Criar uma senha nova para ${st.name}? A antiga deixa de valer.`)) return;
-    try { st.pin = await T.api.newPin(st); toastTop(`Nova senha de ${st.name}: ${st.pin}`); } catch (x) { toastTop(x.message); } renderProf(); });
+    const pw = prompt(`Nova senha para ${st.name} (pelo menos 6 letras ou números).\nDeixe em branco para o site criar uma. A antiga deixa de valer.`, '');
+    if (pw === null) return;
+    try { st.pin = await T.api.newPin(st, pw); toastTop(`Nova senha de ${st.name}: ${st.pin}`); } catch (x) { toastTop(x.message); } renderProf(); });
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const st = find(b.dataset.del);
     if (!confirm(`Remover ${st.name} da turma? O login, as respostas e as estrelas dele serão apagados.`)) return;
