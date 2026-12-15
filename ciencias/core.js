@@ -1,6 +1,6 @@
 /* Oficina Faísca — Ciências: navegação, motores de exercício e desenhos comuns.
    Arquivo separado do index.html. Usa os globais do jogo (show, cur, SCREENS, sfx, tone,
-   mascotSVG, starSVG, showWin) e cria a tela #sci sozinho. As áreas ficam em
+   mascotSVG, starSVG, showWin). SCI.hub({...}) cria cada tela (Ciências = #sci). As áreas ficam em
    quimica.js, fisica.js, matematica.js e terra.js, que chamam SCI.area({...}). */
 (function () {
 "use strict";
@@ -14,36 +14,43 @@ const SCI = window.SCI = { areas: [], q, qa, el, shuffle, clamp, nid, E: {}, D: 
 let store = {}; try { store = JSON.parse(localStorage.getItem('faisca-sci')) || {}; } catch (e) { }
 const save = () => { try { localStorage.setItem('faisca-sci', JSON.stringify(store)); } catch (e) { } };
 SCI.area = a => SCI.areas.push(a);
-SCI.areas.sortKey = ['quim', 'fis', 'mat', 'terra'];
 
 /* ------------------------------------------------------------------ */
 /* tela, bloco na página inicial e ganchos                            */
 /* ------------------------------------------------------------------ */
-SCREENS.push('sci');
-const sec = el(`<section id="sci" hidden></section>`);
+// SCI.hub({scr, name, meta, cls, order}) cria uma tela com bloco na página inicial.
+// As áreas escolhem a tela com hub: 'des' (sem hub = Ciências).
+SCI.hubs = {};
+SCI.hub = function (H) {
+SCI.hubs[H.scr] = H;
+SCREENS.push(H.scr);
+const sec = el(`<section id="${H.scr}" class="sci-hub" hidden></section>`);
 q('main').appendChild(sec);
-const tile = el(`<button class="tile t6"><div class="art" id="artSci"></div><h2>Ciências</h2><div class="meta" id="metaSci">Química, física, matemática e Universo</div></button>`);
+const tile = el(`<button class="tile ${H.cls || ''}"><div class="art"></div><h2>${H.name}</h2><div class="meta">${H.meta}</div></button>`);
+H.tile = tile;
 const tiles = q('#home .tiles'); if (tiles) tiles.appendChild(tile);
-tile.onclick = () => { view = 'areas'; show('sci'); };
+tile.onclick = () => { view = 'areas'; show(H.scr); };
 
 let view = 'areas', area = null, idx = 0, api = null;
-const areasSorted = () => SCI.areas.slice().sort((a, b) => SCI.areas.sortKey.indexOf(a.id) - SCI.areas.sortKey.indexOf(b.id));
+const mine = () => SCI.areas.filter(a => (a.hub || 'sci') === H.scr);
+const areasSorted = () => mine().sort((a, b) => H.order.indexOf(a.id) - H.order.indexOf(b.id));
 const starsOf = (a, e) => store[a.id + '/' + e.id] || 0;
 const areaStars = a => a.ex.reduce((s, e) => s + starsOf(a, e), 0);
-const totalStars = () => SCI.areas.reduce((s, a) => s + areaStars(a), 0);
-const totalMax = () => SCI.areas.reduce((s, a) => s + a.ex.length * 3, 0);
+const totalStars = () => mine().reduce((s, a) => s + areaStars(a), 0);
+const totalMax = () => mine().reduce((s, a) => s + a.ex.length * 3, 0);
 
 const _show = window.show;
 window.show = function (s) {
-  if (s !== 'sci') kill();
+  if (s !== H.scr) kill();
   const r = _show.apply(this, arguments);
-  if (s === 'sci') render();
+  if (s === H.scr) render();
   if (s === 'home') homeMeta();
   return r;
 };
-function homeMeta() { const t = totalStars(); const m = q('#metaSci'); if (m) m.innerHTML = t ? `${starSVG(true)} ${t} / ${totalMax()}` : 'Química, física, matemática e Universo'; }
+function homeMeta() { const t = totalStars(); const m = q('.meta', tile); if (m) m.innerHTML = t ? `${starSVG(true)} ${t} / ${totalMax()}` : H.meta; }
+H.homeMeta = homeMeta;
 q('#back').addEventListener('click', e => {
-  if (cur !== 'sci' || view === 'areas') return;
+  if (cur !== H.scr || view === 'areas') return;
   e.stopImmediatePropagation();
   if (view === 'play') { kill(); view = 'list'; } else view = 'areas';
   render();
@@ -60,7 +67,7 @@ function render() {
 }
 function renderAreas() {
   kill();
-  sec.innerHTML = `<div class="sci-head"><h2>Ciências</h2><span class="pill">${starSVG(true)} ${totalStars()} / ${totalMax()}</span></div><div class="sci-areas"></div>`;
+  sec.innerHTML = `<div class="sci-head"><h2>${H.name}</h2><span class="pill">${starSVG(true)} ${totalStars()} / ${totalMax()}</span></div><div class="sci-areas"></div>`;
   const g = q('.sci-areas', sec);
   areasSorted().forEach(a => {
     const b = el(`<button class="tile"><div class="art" style="background:${a.bg}">${a.art()}</div><h2>${a.name}</h2><div class="meta">${starSVG(true)} ${areaStars(a)} / ${a.ex.length * 3} · ${a.ex.length} desafios</div></button>`);
@@ -81,7 +88,6 @@ function renderList() {
   });
 }
 function open(i) { idx = i; view = 'play'; sfx('click'); render(); window.scrollTo(0, 0); }
-
 /* ------------------------------------------------------------------ */
 /* tela de jogo + API dos exercícios                                   */
 /* ------------------------------------------------------------------ */
@@ -120,7 +126,7 @@ function start() {
   stage.innerHTML = ''; stage.className = 'sci-stage';
   const A = api = {
     alive: true, cleanup: [], mistakes: 0, hints: 0, hi: 0, round: 0, nr: 0, st: stage, ex: e, hintFn: null,
-    say(t, mood) { const b = q('#sciBubble', sec); if (!b) return; b.innerHTML = t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); q('#sciMascot', sec).innerHTML = mascotSVG(mood || 'happy'); },
+    say(t, mood) { const b = q('#sciBubble', sec); if (!b) return; b.innerHTML = '<span>' + t + '</span>'; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); q('#sciMascot', sec).innerHTML = mascotSVG(mood || 'happy'); },
     rounds(n) { A.nr = n; A.round = 0; A.dots(); },
     dots() { const d = q('#sciDots', sec); if (d) d.innerHTML = A.nr > 1 ? Array.from({ length: A.nr }, (_, i) => `<i class="${i < A.round ? 'on' : ''}"></i>`).join('') : ''; },
     good(t) { if (!A.alive) return false; A.round++; A.dots(); sfx('flip'); tone(880, .12, 'triangle', .12, .05); if (t) A.say(t, 'wow'); if (A.round >= A.nr) { A.later(() => A.win(), 900); return false; } return true; },
@@ -130,7 +136,7 @@ function start() {
     win(msg) {
       if (!A.alive || A.won) return; A.won = true;
       const pen = A.mistakes + A.hints, stars = pen === 0 ? 3 : pen <= 3 ? 2 : 1, k = a.id + '/' + e.id;
-      if (stars > (store[k] || 0)) { store[k] = stars; save(); }
+      if (stars > (store[k] || 0)) { store[k] = stars; save(); window.dispatchEvent(new CustomEvent('faisca:progresso', { detail: { chave: k, estrelas: stars, erros: A.mistakes, dicas: A.hints } })); }
       const ch = q(`.sci-chips button[data-i="${idx}"]`, sec); if (ch) ch.classList.add('done');
       showWin(e.t, stars, msg || (stars === 3 ? 'Perfeito!' : 'Tente de novo com menos erros e dicas para ganhar 3 estrelas.'),
         () => open((idx + 1) % a.ex.length), () => { view = 'list'; render(); });
@@ -143,6 +149,23 @@ function start() {
   A.say(e.say || '');
   try { e.run(A); } catch (err) { console.error(err); A.say('Ops, algo deu errado aqui.', 'oops'); }
 }
+
+H.open = (areaId, exId) => { const a = mine().find(x => x.id === areaId); if (!a) return false; area = a; const i = exId ? a.ex.findIndex(e => e.id === exId) : -1; if (i >= 0) { idx = i; view = 'play'; } else view = 'list'; show(H.scr); window.scrollTo(0, 0); return true; };
+H.sync = homeMeta;
+H.refresh = () => { homeMeta(); if (cur === H.scr && view !== 'play') render(); };
+return H;
+};
+SCI.hub({ scr: 'sci', name: 'Ciências', meta: 'Química, física, matemática e Universo', cls: 't6', order: ['quim', 'fis', 'mat', 'terra'] });
+// abre um exercício de qualquer tela: SCI.open('logica', 'sudoku')
+SCI.open = (areaId, exId) => Object.values(SCI.hubs).some(H => H.open(areaId, exId));
+// usados pela Turma: abrir um desafio direto (tarefa do professor) e recarregar as estrelas (login do aluno)
+SCI.openEx = (aid, eid) => SCI.open(aid, eid);
+SCI.reload = () => {
+  try { store = JSON.parse(localStorage.getItem('faisca-sci')) || {}; } catch (e) { store = {}; }
+  Object.values(SCI.hubs).forEach(H => H.refresh());
+};
+// estrelas salvas: { 'area/exercicio': 1..3 }
+SCI.progresso = () => ({ ...store });
 
 /* ------------------------------------------------------------------ */
 /* arrastar ou clicar-e-clicar                                         */
@@ -389,11 +412,11 @@ SCI.D.btn = (t, cls = '') => `<button class="ibtn ${cls}">${t}</button>`;
 /* arte do bloco na página inicial                                     */
 /* ------------------------------------------------------------------ */
 function homeArt() {
-  const a = q('#artSci'); if (!a) return;
+  const a = q('.art', SCI.hubs.sci.tile); if (!a) return;
   a.innerHTML = `<svg viewBox="0 0 300 150"><g transform="translate(78 78) scale(.62)">${SCI.D.atom(3, 4, 3)}</g>${SCI.D.planet('saturno', 200, 56, 22)}${SCI.D.planet('terra', 248, 112, 16)}<g transform="translate(180 116) scale(.7)">${SCI.D.mol(MOL.H2O.a, MOL.H2O.b)}</g></svg>`;
 }
 window.addEventListener('load', () => {
-  homeArt(); homeMeta();
-  if (location.hash === '#sci' && typeof cur !== 'undefined' && cur !== 'sci') show('sci');
+  homeArt();
+  Object.values(SCI.hubs).forEach(H => { H.sync(); if (location.hash === '#' + H.scr && typeof cur !== 'undefined' && cur !== H.scr) show(H.scr); });
 });
 })();

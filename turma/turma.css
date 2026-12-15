@@ -121,8 +121,44 @@
 #tuResult:empty,#tuRec:empty{display:none}
 .tu-review{display:flex;flex-direction:column;gap:8px}
 .tu-palh{grid-column:1/-1;font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
-.tu-pub{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF6D8;border:2px solid var(--volt);border-radius:18px;padding:10px 16px;margin-bottom:16px;font-weight:700}
-.tu-pub ol{margin:6px 0 0;padding-left:20px;font-weight:600;color:var(--ink2)}
-.tu-pub a{color:var(--sky);font-weight:800}
-.tu-pub.ok{background:#DDF6E8;border-color:#9ADBB8;color:#14804b;justify-content:flex-start;padding:8px 14px}
-.tu-pub.ok svg{width:22px;height:22px}
+.tu-fb.ok{background:#DDF6E8;color:#14804b}
+.tu-fb.redo{background:#FFE1E4;color:#B4232C}
+
+/* tabelas largas (andamento) */
+.tu-tablewrap{overflow-x:auto;border-radius:18px;box-shadow:var(--shadow)}
+.tu-tablewrap .tu-table{box-shadow:none}
+.tu-table td.tu-stars{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--ink2)}
+.tu-table td.tu-stars b{color:var(--ink);font-size:15px}
+.tu-acts{white-space:nowrap}
+.tu-acts .ibtn{margin:2px}
+.tu-board th,.tu-board td{text-align:center;white-space:nowrap}
+.tu-board th:first-child,.tu-board td:first-child{text-align:left;position:sticky;left:0;background:inherit;z-index:1}
+.tu-board td:first-child{background:var(--card)}
+.tu-board th:first-child{background:var(--paper2)}
+.tu-exth{max-width:130px;overflow:hidden;text-overflow:ellipsis;text-transform:none!important;letter-spacing:0!important}
+.tu-num{font-variant-numeric:tabular-nums}
+.tu-num small{color:var(--ink2);font-weight:600}
+.tu-na{color:var(--line)}
+.tu-st svg{width:16px;height:16px}
+.tu-cellbtn{border:0;background:none;padding:0;cursor:pointer}
+.tu-addst input.tu-user{max-width:200px}
+
+/* catálogo de atividades (tarefa "atividades do site") */
+.tu-cat{display:flex;flex-direction:column;gap:8px}
+.tu-cat details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px}
+.tu-cat details[open]{border-color:var(--mint)}
+.tu-cat summary{cursor:pointer;color:var(--ink);font-size:16px}
+.tu-cat summary small{color:var(--ink2);margin-left:6px}
+.tu-catitems{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tu-catitems .chip{cursor:pointer;color:var(--ink);font-size:14px}
+.tu-catitems input{width:18px;height:18px;accent-color:var(--mint)}
+
+/* aluno: tarefa de atividades do site */
+.tu-site{display:flex;flex-direction:column;gap:14px}
+.tu-sitegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tu-siteitem{border:0;border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;transition:transform .2s;outline:3px solid transparent}
+.tu-siteitem:hover{transform:translateY(-3px)}
+.tu-siteitem small{color:var(--ink2);font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.tu-siteitem b{font-family:var(--f-display);font-size:18px;line-height:1.15}
+.tu-siteitem .stars svg{width:20px;height:20px}
+.tu-siteitem.done{outline-color:#9ADBB8}
