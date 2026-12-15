@@ -19,6 +19,13 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
   - Matemática (11): balança misteriosa, frações de pizza, reta numérica, sequências, simetria, ângulos, área e perímetro, gráfico de barras, sólidos e planificações, probabilidade, mapa do tesouro.
   - Terra e Universo (12): planetas em ordem, tamanhos, planeta misterioso, fases da Lua (vista do hemisfério sul), dia e noite, camadas da Terra, placas tectônicas, vulcão, ciclo da água, do pequeno ao gigante, pulo nos planetas, cores das estrelas.
 
+- **Desafios da mente** – 25 desafios para crianças com altas habilidades, gerados na hora (mudam a cada vez) e todos liberados. Inspirados em Canguru de Matemática, OBMEP, Bebras/OBI (pensamento computacional), CS Unplugged e NRICH. Código na pasta `desafios/` (usa o motor de `ciencias/core.js`).
+  - Lógica (7): sudoku de formas (4×4 e 6×6), quem tem qual bicho (grade lógica), matriz de figuras, quem pesa mais (balanças), código secreto (cores ⚫⚪), desenho escondido (nonograma), quadrado mágico.
+  - Pensamento computacional (7): programe o robô (com repetição), tubos de cores, números binários (cartões de pontos), mensagem secreta (cifra de César), caminho mais curto, ordene as caixas com a balança, truque da paridade.
+  - Visão espacial (6): conte os cubos, monte o dado (planificação), dobra e fura, gire a peça, vista de frente, engrenagens.
+  - Estratégia e números (5): último palito (Nim contra o robô), travessia do rio, Torre de Hanói, pirâmide de números, quanto vale cada fruta.
+  - Para integrar com outras telas: `SCI.open('logica', 'sudoku')` abre um desafio; `SCI.progresso()` devolve as estrelas (`{'area/desafio': 1..3}`); o evento `faisca:progresso` avisa cada nova estrela (com erros e dicas).
+
 - **Turma** – login de alunos e professor, sem servidor. Na Área do professor: cadastrar alunos (com cartões para imprimir) e criar tarefas de circuito ou de blocos com enunciado. Em cada tarefa o professor escolhe se o sistema corrige sozinho (só certo/errado, mostrar onde errou, ou mostrar também a resposta). Alunos e tarefas ficam no arquivo `turma/dados.json`: o professor edita no site, clica em **Baixar dados.json** e sobe o arquivo na pasta `turma/` do GitHub. As senhas ficam no arquivo só como hash, e o andamento de cada aluno fica no navegador dele (o professor não recebe as respostas).
 
 O progresso (estrelas) fica salvo no navegador de cada computador.
