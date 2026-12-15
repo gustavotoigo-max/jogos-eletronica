@@ -81,6 +81,15 @@ function renderList() {
   });
 }
 function open(i) { idx = i; view = 'play'; sfx('click'); render(); window.scrollTo(0, 0); }
+// usados pela Turma: abrir um desafio direto (tarefa do professor) e recarregar as estrelas (login do aluno)
+SCI.openEx = (aid, eid) => {
+  const a = SCI.areas.find(x => x.id === aid); if (!a) return;
+  const i = a.ex.findIndex(x => x.id === eid); area = a; idx = Math.max(0, i); view = 'play'; show('sci'); window.scrollTo(0, 0);
+};
+SCI.reload = () => {
+  try { store = JSON.parse(localStorage.getItem('faisca-sci')) || {}; } catch (e) { store = {}; }
+  homeMeta(); if (cur === 'sci' && view !== 'play') render();
+};
 
 /* ------------------------------------------------------------------ */
 /* tela de jogo + API dos exercícios                                   */
