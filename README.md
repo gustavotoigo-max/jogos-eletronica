@@ -21,4 +21,6 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
 
 - **Turma** – login de alunos e professor, sem servidor. Na Área do professor: cadastrar alunos (com cartões para imprimir) e criar tarefas de circuito ou de blocos com enunciado. Em cada tarefa o professor escolhe se o sistema corrige sozinho (só certo/errado, mostrar onde errou, ou mostrar também a resposta). Alunos e tarefas ficam no arquivo `turma/dados.json`: o professor edita no site, clica em **Baixar dados.json** e sobe o arquivo na pasta `turma/` do GitHub. As senhas ficam no arquivo só como hash, e o andamento de cada aluno fica no navegador dele (o professor não recebe as respostas).
 
+Logo, favicon, ícones do app instalável e a imagem de compartilhamento ficam na pasta `marca/` (veja `marca/README.md`).
+
 O progresso (estrelas) fica salvo no navegador de cada computador.
