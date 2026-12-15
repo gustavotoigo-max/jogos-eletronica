@@ -18,6 +18,14 @@ export const STUDENT_DOMAIN = 'alunos.oficina-faisca.app';
 export const slug = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
 export const studentEmail = login => `${slug(login)}@${STUDENT_DOMAIN}`;
 const randPin = () => String(Math.floor(100000 + Math.random() * 900000));
+// senha escolhida pelo professor (mínimo 6, exigência do Firebase) ou sorteada
+function pickPin(p) {
+  p = String(p == null ? '' : p).trim();
+  if (!p) return randPin();
+  if (p.length < 6) throw new DbError('A senha precisa ter pelo menos 6 letras ou números.');
+  if (p.length > 30) throw new DbError('Use uma senha com até 30 caracteres.');
+  return p;
+}
 const loginBase = (name, wanted) => slug(wanted) || slug((name || '').split(' ')[0]) || 'aluno';
 
 export class DbError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
@@ -111,11 +119,11 @@ async function firebaseBackend() {
 
     /* ---- professor: alunos ---- */
     listStudents: wrap(async () => (await all(collection(db, 'students'))).sort(byName)),
-    addStudent: wrap(async (name, wanted, existing) => {
+    addStudent: wrap(async (name, wanted, existing, pass) => {
       const used = new Set((existing || []).map(s => s.login));
       const b = loginBase(name, wanted); let login = b, n = 2;
       while (used.has(login)) login = b + (n++);
-      const sAuth = await helperAuth(), pin = randPin();
+      const pin = pickPin(pass), sAuth = await helperAuth();
       let cr;
       for (let i = 0; i < 20; i++) {
         try { cr = await AU.createUserWithEmailAndPassword(sAuth, studentEmail(login), pin); break; }
@@ -127,8 +135,8 @@ async function firebaseBackend() {
       await setDoc(doc(db, 'students', cr.user.uid), s);
       return Object.assign({ id: cr.user.uid }, s);
     }),
-    newPin: wrap(async st => {
-      const sAuth = await helperAuth(), pin = randPin();
+    newPin: wrap(async (st, pass) => {
+      const pin = pickPin(pass), sAuth = await helperAuth();
       const cr = await AU.signInWithEmailAndPassword(sAuth, studentEmail(st.login), st.pin);
       await AU.updatePassword(cr.user, pin);
       await AU.signOut(sAuth);
@@ -244,15 +252,15 @@ function demoBackend() {
     },
     async logout() { setUser(null); },
     async listStudents() { return list(D.students).sort(byName); },
-    async addStudent(name, wanted) {
+    async addStudent(name, wanted, existing, pass) {
       const b = loginBase(name, wanted); let login = b, n = 2;
       while (findUser(studentEmail(login))) login = b + (n++);
-      const u = uid(), pin = randPin();
+      const u = uid(), pin = pickPin(pass);
       D.users[u] = { email: studentEmail(login), pass: pin };
       D.students[u] = { name: name.trim(), login, pin, created: Date.now() }; persist();
       return Object.assign({ id: u }, D.students[u]);
     },
-    async newPin(st) { const pin = randPin(); D.users[st.id].pass = pin; D.students[st.id].pin = pin; persist(); return pin; },
+    async newPin(st, pass) { const pin = pickPin(pass); D.users[st.id].pass = pin; D.students[st.id].pin = pin; persist(); return pin; },
     async renameStudent(st, name) { D.students[st.id].name = name.trim(); persist(); },
     async removeStudent(st) {
       delete D.students[st.id]; delete D.users[st.id]; delete D.progress[st.id];
