@@ -5,7 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Oficina Faísca</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Jogos de eletrônica para crianças: monte circuitos, cumpra missões e programe com blocos.">
+<meta name="description" content="Jogos de eletrônica e ciências para crianças: monte circuitos, cumpra missões e programe com blocos.">
+<meta name="theme-color" content="#1E2944">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
+<link rel="manifest" href="marca/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Faísca">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Oficina Faísca">
+<meta property="og:title" content="Oficina Faísca: vamos ligar tudo?">
+<meta property="og:description" content="Circuitos, código em blocos e ciências para crianças curiosas.">
+<meta property="og:url" content="https://gustavotoigo-max.github.io/jogos-eletronica/">
+<meta property="og:image" content="https://gustavotoigo-max.github.io/jogos-eletronica/marca/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mascote Faísca, um raio sorridente, ao lado do texto Vamos ligar tudo?">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
@@ -35,7 +52,7 @@ button:focus-visible,.tile:focus-visible{outline:3px solid var(--sky);outline-of
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--paper)}
 .top .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;max-width:1400px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.3px;background:none;border:0;padding:0}
-.logo svg{width:34px;height:34px}
+.logo svg,.logo img{width:34px;height:34px;display:block}
 .spacer{flex:1}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;height:42px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:800;box-shadow:0 2px 0 var(--line)}
 .ibtn:active{transform:translateY(2px);box-shadow:none}
@@ -52,7 +69,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-wrap:balanc
 .hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding-block:18px 26px}
 .hero .mascot{width:120px;height:120px}
 .hero h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-1px}
-.hero h1 span{background:linear-gradient(180deg,transparent 60%,var(--volt) 60%);padding:0 4px}
+.hero h1 span{background:linear-gradient(180deg,transparent 55%,var(--volt) 55%,var(--volt) 86%,transparent 86%);padding:0 4px}
 .hero p{margin:6px 0 0;color:var(--ink2);font-size:18px;font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .tile{position:relative;text-align:left;border:0;border-radius:26px;padding:18px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-height:250px;overflow:hidden;transition:transform .2s}
@@ -391,7 +408,7 @@ body:has(#lab:not([hidden])) .top .wrap{max-width:2000px}
 <body>
 <header class="top"><div class="wrap">
   <button class="ibtn" id="back" hidden aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="logo" id="logo" aria-label="Início"><svg viewBox="0 0 40 40"><use href="#bolt"/></svg>Oficina Faísca</button>
+  <button class="logo" id="logo" aria-label="Início"><img src="marca/logo.svg" alt="" width="34" height="34">Oficina Faísca</button>
   <div class="spacer"></div>
   <button class="ibtn" id="snd" aria-label="Som"><svg viewBox="0 0 24 24"><path id="sndIcon" d="M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div></header>
@@ -1753,6 +1770,13 @@ window.__faisca={simulate,MISSIONS,L,C,CH};
 <script src="ciencias/fisica.js"></script>
 <script src="ciencias/matematica.js"></script>
 <script src="ciencias/terra.js"></script>
+<!-- Desafios da mente: lógica, pensamento computacional, visão espacial e estratégia (pasta desafios/) -->
+<link rel="stylesheet" href="desafios/desafios.css">
+<script src="desafios/base.js"></script>
+<script src="desafios/logica.js"></script>
+<script src="desafios/comput.js"></script>
+<script src="desafios/espaco.js"></script>
+<script src="desafios/estrat.js"></script>
 <!-- Turma: login, área do professor e tarefas (pasta turma/) -->
 <link rel="stylesheet" href="turma/turma.css">
 <script type="module" src="turma/turma.js"></script>
