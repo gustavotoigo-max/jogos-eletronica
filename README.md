@@ -26,6 +26,13 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
   - Estratégia e números (5): último palito (Nim contra o robô), travessia do rio, Torre de Hanói, pirâmide de números, quanto vale cada fruta.
   - Para integrar com outras telas: `SCI.open('logica', 'sudoku')` abre um desafio; `SCI.progresso()` devolve as estrelas (`{'area/desafio': 1..3}`); o evento `faisca:progresso` avisa cada nova estrela (com erros e dicas).
 
+- **Máquinas e usinas** – simulador de engrenagens, polias, correias e motor, com 20 desafios todos liberados. Código na pasta `maquinas/` (usa o motor de `ciencias/core.js`).
+  - Simulador (`maquinas/motor.js`): placa com furos onde se encaixam engrenagens (10, 20 e 30 dentes), polias, correia e correia cruzada; duas peças no mesmo eixo giram juntas (engrenagem dupla). Os dentes ficam sempre encaixados, engrenagens em triângulo travam, e o motor tem velocidade e sentido ajustáveis e força limitada (para quando a carga é pesada demais).
+  - Engrenagens e motor (8): ligue a roda-gigante, para que lado gira, levante a caixa pesada, ventilador bem rápido, engrenagem dupla, na velocidade certa, a máquina travou e oficina livre.
+  - Polias e correias (5): correia, correia cruzada, roda veloz, correia + engrenagem e polia móvel (talha de 1, 2 e 4 cordas).
+  - Pressão (3): macaco hidráulico, máquina a vapor (fogo, manômetro, válvula de segurança) e pressão da água.
+  - Usinas de energia (4): hidrelétrica, eólica e nuclear (montar as peças e depois operar: comporta, caixa de engrenagens e ângulo das pás, barras de controle) e de onde vem a energia.
+
 - **Turma** – login de verdade com servidor (Firebase, plano gratuito). Só o professor (administrador) cria os logins dos alunos. Na Área do professor: criar e imprimir logins, enviar tarefas para todos ou para alunos escolhidos (atividades do próprio site, como missões e ciências, ou circuitos e programas montados pelo professor, com correção automática opcional), ver as respostas, deixar recado e acompanhar o andamento da turma. As estrelas do aluno ficam salvas no servidor e aparecem em qualquer computador. Código na pasta `turma/`; configuração em [`turma/COMO-CONFIGURAR.md`](turma/COMO-CONFIGURAR.md).
 
 Sem login, o progresso (estrelas) fica salvo no navegador de cada computador. Com login de aluno, fica salvo também no servidor.
