@@ -88,7 +88,6 @@ function renderList() {
   });
 }
 function open(i) { idx = i; view = 'play'; sfx('click'); render(); window.scrollTo(0, 0); }
-
 /* ------------------------------------------------------------------ */
 /* tela de jogo + API dos exercícios                                   */
 /* ------------------------------------------------------------------ */
@@ -153,11 +152,18 @@ function start() {
 
 H.open = (areaId, exId) => { const a = mine().find(x => x.id === areaId); if (!a) return false; area = a; const i = exId ? a.ex.findIndex(e => e.id === exId) : -1; if (i >= 0) { idx = i; view = 'play'; } else view = 'list'; show(H.scr); window.scrollTo(0, 0); return true; };
 H.sync = homeMeta;
+H.refresh = () => { homeMeta(); if (cur === H.scr && view !== 'play') render(); };
 return H;
 };
 SCI.hub({ scr: 'sci', name: 'Ciências', meta: 'Química, física, matemática e Universo', cls: 't6', order: ['quim', 'fis', 'mat', 'terra'] });
 // abre um exercício de qualquer tela: SCI.open('logica', 'sudoku')
 SCI.open = (areaId, exId) => Object.values(SCI.hubs).some(H => H.open(areaId, exId));
+// usados pela Turma: abrir um desafio direto (tarefa do professor) e recarregar as estrelas (login do aluno)
+SCI.openEx = (aid, eid) => SCI.open(aid, eid);
+SCI.reload = () => {
+  try { store = JSON.parse(localStorage.getItem('faisca-sci')) || {}; } catch (e) { store = {}; }
+  Object.values(SCI.hubs).forEach(H => H.refresh());
+};
 // estrelas salvas: { 'area/exercicio': 1..3 }
 SCI.progresso = () => ({ ...store });
 

@@ -1,0 +1,53 @@
+rules_version = '2';
+// Oficina Faísca — regras do Firestore.
+// Cole em: Firestore Database → Regras → apague tudo → cole este arquivo → Publicar.
+// ANTES DE PUBLICAR: troque SEU_EMAIL_AQUI pelo e-mail da sua conta de professor (só no console do Firebase).
+// Só esse e-mail é professor (administrador). Ninguém se cadastra sozinho: os alunos são criados pelo professor.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isTeacher() { return signed() && request.auth.token.email == 'SEU_EMAIL_AQUI'; }
+    function isStudent() { return signed() && exists(/databases/$(database)/documents/students/$(uid())); }
+    function assigned(eid) {
+      let ex = get(/databases/$(database)/documents/exercises/$(eid)).data;
+      return ex.toAll == true || uid() in ex.to;
+    }
+
+    // perfil do professor
+    match /teachers/{tid} {
+      allow read: if signed() && uid() == tid;
+      allow write: if isTeacher() && uid() == tid;
+    }
+    // alunos: só o professor cria, muda e apaga; o aluno lê o próprio perfil
+    match /students/{sid} {
+      allow read: if isTeacher() || (signed() && uid() == sid);
+      allow write: if isTeacher();
+    }
+    // tarefas: o professor cria; o aluno lê as que são para todos ou para ele
+    match /exercises/{eid} {
+      allow read: if isTeacher() || (isStudent() && (resource.data.toAll == true || uid() in resource.data.to));
+      allow write: if isTeacher();
+    }
+    // respostas: id = <tarefa>_<aluno>. O aluno grava a dele; o professor lê e deixa recado.
+    match /submissions/{subId} {
+      allow get: if isTeacher() || (signed() && subId.matches('.+_' + uid()));
+      allow list: if isTeacher() || (signed() && resource.data.sid == uid());
+      allow update, delete: if isTeacher();
+      allow create, update: if isStudent()
+        && request.resource.data.sid == uid()
+        && subId == request.resource.data.eid + '_' + uid()
+        && (resource == null || resource.data.sid == uid())
+        && assigned(request.resource.data.eid)
+        // o aluno não mexe no recado nem na nota do professor
+        && (resource == null
+            ? !request.resource.data.keys().hasAny(['grade', 'feedback', 'fbAt'])
+            : !request.resource.data.diff(resource.data).affectedKeys().hasAny(['grade', 'feedback', 'fbAt']));
+    }
+    // andamento (estrelas de todo o site): cada aluno grava o seu; o professor lê todos
+    match /progress/{sid} {
+      allow read: if isTeacher() || (signed() && uid() == sid);
+      allow write: if (isStudent() && uid() == sid) || isTeacher();
+    }
+  }
+}
