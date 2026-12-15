@@ -556,7 +556,7 @@ body:has(#lab:not([hidden])) .top .wrap{max-width:2000px}
   <h2 id="winTitle">Conseguiu!</h2>
   <div class="bigstars" id="winStars"></div>
   <p id="winMsg" style="margin:0 0 14px;color:var(--ink2);font-weight:700"></p>
-  <div class="row"><button class="ibtn" id="winList">Lista</button><button class="ibtn primary" id="winNext">Próxima</button></div>
+  <div class="row" style="flex-wrap:wrap;justify-content:center"><button class="ibtn" id="winList">Lista</button><button class="ibtn" id="winStay">Continuar</button><button class="ibtn primary" id="winNext">Próxima</button></div>
 </div></div>
 <canvas id="confetti"></canvas>
 
@@ -1541,7 +1541,9 @@ $$('#memhead [data-level]').forEach(b=>b.onclick=()=>{M.level=b.dataset.level;ne
 let winNext=null,winList=null;
 function showWin(title,stars,msg,next,list){sfx('win');confetti();$('#winTitle').textContent=title;$('#winStars').innerHTML=[1,2,3].map(k=>starSVG(k<=stars,'')).join('');$('#winMsg').textContent=msg||(stars===3?'Sem nenhuma dica!':'Tente de novo com menos dicas para ganhar 3 estrelas.');winNext=next;winList=list;$('#win').hidden=false;}
 function hideWin(){$('#win').hidden=true;}
-$('#winNext').onclick=()=>{hideWin();winNext&&winNext();};$('#winList').onclick=()=>{hideWin();winList&&winList();};
+$('#winNext').onclick=()=>{hideWin();winNext&&winNext();};
+// fechar a tela de estrelas sem sair: a criança continua mexendo no que montou
+$('#winStay').onclick=hideWin;$('#win').addEventListener('click',e=>{if(e.target.id==='win')hideWin();});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#win').hidden)hideWin();});$('#winList').onclick=()=>{hideWin();winList&&winList();};
 function confetti(){const cv=$('#confetti'),g=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#FFC93C','#1FB39A','#3E8EF7','#EC4D6A','#8E6CEF'];
   const ps=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/2.5,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6,va:(Math.random()-.5)*.4}));
   let n=0;(function f(){g.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.vy+=.4;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore();});if(++n<110)requestAnimationFrame(f);else g.clearRect(0,0,cv.width,cv.height);})();}
