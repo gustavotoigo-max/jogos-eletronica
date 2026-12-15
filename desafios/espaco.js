@@ -86,13 +86,20 @@ const GEARS = [
   { g: [[80, 180], [168, 180], [256, 180], [344, 180], [256, 92]], ask: 4 },
   { g: [[150, 200], [238, 200], [194, 124]], ask: 2 }
 ];
-function gearDirs(G) {
-  const n = G.g.length, adj = range(n).map(i => range(n).filter(j => j !== i && Math.hypot(G.g[i][0] - G.g[j][0], G.g[i][1] - G.g[j][1]) < 95));
-  const d = Array(n).fill(0); d[0] = 1; const Q = [0]; let lock = false;
-  while (Q.length) { const i = Q.shift(); adj[i].forEach(j => { if (!d[j]) { d[j] = -d[i]; Q.push(j); } else if (d[j] === d[i]) lock = true; }); }
-  return { d, lock };
+// direção de cada engrenagem (s = sentido da amarela) e o giro inicial que encaixa dente com vão
+function gearDirs(G, s = 1) {
+  const n = G.g.length, N = 10, adj = range(n).map(i => range(n).filter(j => j !== i && Math.hypot(G.g[i][0] - G.g[j][0], G.g[i][1] - G.g[j][1]) < 95));
+  const d = Array(n).fill(0), ph = Array(n).fill(0); d[0] = s; const Q = [0]; let lock = false;
+  while (Q.length) {
+    const i = Q.shift();
+    adj[i].forEach(j => {
+      if (!d[j]) { const th = Math.atan2(G.g[j][1] - G.g[i][1], G.g[j][0] - G.g[i][0]); d[j] = -d[i]; ph[j] = 2 * th + Math.PI - ph[i] - Math.PI / N; Q.push(j); }
+      else if (d[j] === d[i]) lock = true;
+    });
+  }
+  return { d, lock, ph: ph.map(a => a * 180 / Math.PI), s };
 }
-const gearsSVG = (G, spin, D) => `<svg viewBox="0 0 470 260" class="big" style="max-width:600px">${G.g.map(([x, y], i) => `<g transform="translate(${x} ${y})"><g><path d="${gearPath(46)}" fill="${i === 0 ? '#FFC93C' : i === G.ask ? '#A68CF5' : '#C3CCDA'}" stroke="#1E2944" stroke-width="3" stroke-linejoin="round"/><circle r="12" fill="#fff" stroke="#1E2944" stroke-width="3"/><path d="M0 -12V-30" stroke="#1E2944" stroke-width="4" stroke-linecap="round"/>${spin ? (D.lock ? `<animateTransform attributeName="transform" type="rotate" values="0;4;-4;0" dur=".25s" repeatCount="6"/>` : `<animateTransform attributeName="transform" type="rotate" from="0" to="${D.d[i] * 360}" dur="4s" repeatCount="indefinite"/>`) : ''}</g>${i === 0 ? '<text x="0" y="-52" text-anchor="middle" font-size="30" font-family="Baloo 2" font-weight="800" fill="#E07A3F">↻</text>' : i === G.ask ? '<text x="0" y="-52" text-anchor="middle" font-size="30" font-family="Baloo 2" font-weight="800" fill="#8E6CEF">?</text>' : ''}</g>`).join('')}</svg>`;
+const gearsSVG = (G, spin, D) => `<svg viewBox="0 0 470 260" class="big" style="max-width:600px">${G.g.map(([x, y], i) => `<g transform="translate(${x} ${y})"><g><path transform="rotate(${D.ph[i].toFixed(2)})" d="${gearPath(46)}" fill="${i === 0 ? '#FFC93C' : i === G.ask ? '#A68CF5' : '#C3CCDA'}" stroke="#1E2944" stroke-width="3" stroke-linejoin="round"/><circle r="12" fill="#fff" stroke="#1E2944" stroke-width="3"/><path d="M0 -12V-30" stroke="#1E2944" stroke-width="4" stroke-linecap="round"/>${spin ? (D.lock ? `<animateTransform attributeName="transform" type="rotate" values="0;4;-4;0" dur=".25s" repeatCount="6"/>` : `<animateTransform attributeName="transform" type="rotate" from="0" to="${D.d[i] * 360}" dur="4s" repeatCount="indefinite"/>`) : ''}</g>${i === 0 ? '<text x="0" y="-52" text-anchor="middle" font-size="30" font-family="Baloo 2" font-weight="800" fill="#E07A3F">' + (D.s > 0 ? '↻' : '↺') + '</text>' : i === G.ask ? '<text x="0" y="-52" text-anchor="middle" font-size="30" font-family="Baloo 2" font-weight="800" fill="#8E6CEF">?</text>' : ''}</g>`).join('')}</svg>`;
 
 SCI.area({
   id: 'espaco', hub: 'des', name: 'Visão espacial', bg: '#EDE6FF',
@@ -140,10 +147,10 @@ SCI.area({
       run: A => E.pick(A, { rounds: range(3).map(viewRound) }, () => A.win())
     },
     {
-      id: 'engrenagens', t: 'Engrenagens', ico: () => `<svg viewBox="0 0 120 84"><g transform="translate(40 42)"><path d="${gearPath(26)}" fill="#FFC93C" stroke="#1E2944" stroke-width="2"/></g><g transform="translate(88 42)"><path d="${gearPath(26)}" fill="#C3CCDA" stroke="#1E2944" stroke-width="2"/></g></svg>`,
+      id: 'engrenagens', t: 'Engrenagens', ico: () => `<svg viewBox="0 0 120 84"><g transform="translate(40 42)"><path d="${gearPath(26)}" fill="#FFC93C" stroke="#1E2944" stroke-width="2"/></g><g transform="translate(88 42)"><path transform="rotate(18)" d="${gearPath(26)}" fill="#C3CCDA" stroke="#1E2944" stroke-width="2"/></g></svg>`,
       h: ['Duas engrenagens encostadas giram para lados contrários.', 'Vá passando de uma para a outra: ↻ ↺ ↻ ↺…', 'Se três engrenagens se tocam em roda, elas travam!'],
       run: A => {
-        const rounds = GEARS.map(G => { const D = gearDirs(G), ans = D.lock ? 2 : D.d[G.ask] === 1 ? 0 : 1; return { say: 'A amarela gira assim ↻. E a roxa <b>?</b>', v: gearsSVG(G, false, D), o: ['<span class="dz-big">↻</span><small>horário</small>', '<span class="dz-big">↺</span><small>anti-horário</small>', '<span class="dz-big">🔒</span><small>travada</small>'], a: ans, keep: true, cols: 3, why: D.lock ? 'Travou! Em roda de 3, não dá para todas girarem. 🔒' : 'Isso! ⚙️', after: v => { v.innerHTML = gearsSVG(G, true, D); return 1600; }, wait: 1800 }; });
+        const rounds = GEARS.map(G => { const D = gearDirs(G, Math.random() < .5 ? 1 : -1), ans = D.lock ? 2 : D.d[G.ask] === 1 ? 0 : 1; return { say: `A amarela gira assim ${D.s > 0 ? '↻' : '↺'}. E a roxa <b>?</b>`, v: gearsSVG(G, false, D), o: ['<span class="dz-big">↻</span><small>horário</small>', '<span class="dz-big">↺</span><small>anti-horário</small>', '<span class="dz-big">🔒</span><small>travada</small>'], a: ans, keep: true, cols: 3, why: D.lock ? 'Travou! Em roda de 3, não dá para todas girarem. 🔒' : 'Isso! ⚙️', after: v => { v.innerHTML = gearsSVG(G, true, D); return 1600; }, wait: 1800 }; });
         E.pick(A, { rounds }, () => A.win());
       }
     }
