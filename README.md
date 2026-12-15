@@ -19,6 +19,13 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
   - Matemática (11): balança misteriosa, frações de pizza, reta numérica, sequências, simetria, ângulos, área e perímetro, gráfico de barras, sólidos e planificações, probabilidade, mapa do tesouro.
   - Terra e Universo (12): planetas em ordem, tamanhos, planeta misterioso, fases da Lua (vista do hemisfério sul), dia e noite, camadas da Terra, placas tectônicas, vulcão, ciclo da água, do pequeno ao gigante, pulo nos planetas, cores das estrelas.
 
+- **Desafios da mente** – 25 desafios para crianças com altas habilidades, gerados na hora (mudam a cada vez) e todos liberados. Inspirados em Canguru de Matemática, OBMEP, Bebras/OBI (pensamento computacional), CS Unplugged e NRICH. Código na pasta `desafios/` (usa o motor de `ciencias/core.js`).
+  - Lógica (7): sudoku de formas (4×4 e 6×6), quem tem qual bicho (grade lógica), matriz de figuras, quem pesa mais (balanças), código secreto (cores ⚫⚪), desenho escondido (nonograma), quadrado mágico.
+  - Pensamento computacional (7): programe o robô (com repetição), tubos de cores, números binários (cartões de pontos), mensagem secreta (cifra de César), caminho mais curto, ordene as caixas com a balança, truque da paridade.
+  - Visão espacial (6): conte os cubos, monte o dado (planificação), dobra e fura, gire a peça, vista de frente, engrenagens.
+  - Estratégia e números (5): último palito (Nim contra o robô), travessia do rio, Torre de Hanói, pirâmide de números, quanto vale cada fruta.
+  - Para integrar com outras telas: `SCI.open('logica', 'sudoku')` abre um desafio; `SCI.progresso()` devolve as estrelas (`{'area/desafio': 1..3}`); o evento `faisca:progresso` avisa cada nova estrela (com erros e dicas).
+
 - **Turma** – login de verdade com servidor (Firebase, plano gratuito). Só o professor (administrador) cria os logins dos alunos. Na Área do professor: criar e imprimir logins, enviar tarefas para todos ou para alunos escolhidos (atividades do próprio site, como missões e ciências, ou circuitos e programas montados pelo professor, com correção automática opcional), ver as respostas, deixar recado e acompanhar o andamento da turma. As estrelas do aluno ficam salvas no servidor e aparecem em qualquer computador. Código na pasta `turma/`; configuração em [`turma/COMO-CONFIGURAR.md`](turma/COMO-CONFIGURAR.md).
 
 Sem login, o progresso (estrelas) fica salvo no navegador de cada computador. Com login de aluno, fica salvo também no servidor.

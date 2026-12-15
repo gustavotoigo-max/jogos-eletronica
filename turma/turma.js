@@ -159,9 +159,9 @@ function catalog() {
     { id: 'k', name: 'Treino do computador', items: TR.map(t => ({ ref: 'k:' + t.id, t: t.t })) }
   ];
   if (window.SCI && SCI.areas) {
-    const order = SCI.areas.sortKey || [];
+    const order = Object.values(SCI.hubs || {}).reduce((o, H) => o.concat(H.order || []), []);
     SCI.areas.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-      .forEach(a => g.push({ id: 's' + a.id, name: 'Ciências · ' + a.name, items: a.ex.map((e, i) => ({ ref: 's:' + a.id + '/' + e.id, t: (i + 1) + '. ' + e.t })) }));
+      .forEach(a => g.push({ id: 's' + a.id, name: (a.hub === 'des' ? 'Desafios da mente · ' : 'Ciências · ') + a.name, items: a.ex.map((e, i) => ({ ref: 's:' + a.id + '/' + e.id, t: (i + 1) + '. ' + e.t })) }));
   }
   return g;
 }
@@ -188,7 +188,7 @@ function summary(P) {
     { n: 'Missões', v: sum(f.m), max: MISSIONS.length * 3 },
     { n: 'Blocos', v: sum(f.c), max: CH.length * 3 },
     { n: 'Treino', v: sum(f.k), max: TR.length * 3 },
-    { n: 'Ciências', v: sum(s), max: window.SCI ? SCI.areas.reduce((a, x) => a + x.ex.length * 3, 0) : 0 }
+    { n: 'Ciências e desafios', v: sum(s), max: window.SCI ? SCI.areas.reduce((a, x) => a + x.ex.length * 3, 0) : 0 }
   ];
 }
 const progOf = sid => { const p = T.progress.find(x => x.id === sid); return p ? decode(p.data) : {}; };
