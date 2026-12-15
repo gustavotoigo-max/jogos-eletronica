@@ -29,3 +29,5 @@ Jogos de eletrônica para crianças, em um único arquivo `index.html` (abre dir
 - **Turma** – login de verdade com servidor (Firebase, plano gratuito). Só o professor (administrador) cria os logins dos alunos. Na Área do professor: criar e imprimir logins, enviar tarefas para todos ou para alunos escolhidos (atividades do próprio site, como missões e ciências, ou circuitos e programas montados pelo professor, com correção automática opcional), ver as respostas, deixar recado e acompanhar o andamento da turma. As estrelas do aluno ficam salvas no servidor e aparecem em qualquer computador. Código na pasta `turma/`; configuração em [`turma/COMO-CONFIGURAR.md`](turma/COMO-CONFIGURAR.md).
 
 Sem login, o progresso (estrelas) fica salvo no navegador de cada computador. Com login de aluno, fica salvo também no servidor.
+
+Logo, favicon, ícones do app instalável e a imagem de compartilhamento ficam na pasta `marca/` (veja `marca/README.md`).
