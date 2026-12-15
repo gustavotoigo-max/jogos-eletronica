@@ -158,12 +158,18 @@ function catalog() {
     { id: 'c', name: 'Código em blocos', items: CH.map((c, i) => ({ ref: 'c:' + i, t: (i + 1) + '. ' + c.t })) },
     { id: 'k', name: 'Treino do computador', items: TR.map(t => ({ ref: 'k:' + t.id, t: t.t })) }
   ];
-  if (window.SCI && SCI.areas) {
-    const order = SCI.areas.sortKey || [];
-    SCI.areas.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-      .forEach(a => g.push({ id: 's' + a.id, name: 'Ciências · ' + a.name, items: a.ex.map((e, i) => ({ ref: 's:' + a.id + '/' + e.id, t: (i + 1) + '. ' + e.t })) }));
-  }
+  hubAreas().forEach(({ hub, areas }) => areas.forEach(a =>
+    g.push({ id: 's' + a.id, name: hub + ' · ' + a.name, items: a.ex.map((e, i) => ({ ref: 's:' + a.id + '/' + e.id, t: (i + 1) + '. ' + e.t })) })));
   return g;
+}
+// áreas das telas de exercícios (Ciências e, se houver, outras telas como Desafios), na ordem de cada tela
+function hubAreas() {
+  if (!window.SCI || !SCI.areas) return [];
+  if (!SCI.hubs) { const o = SCI.areas.sortKey || []; return [{ hub: 'Ciências', areas: SCI.areas.slice().sort((a, b) => o.indexOf(a.id) - o.indexOf(b.id)) }]; }
+  return Object.values(SCI.hubs).map(H => {
+    const o = H.order || [];
+    return { hub: H.name, areas: SCI.areas.filter(a => (a.hub || 'sci') === H.scr).sort((a, b) => (o.indexOf(a.id) + 1 || 99) - (o.indexOf(b.id) + 1 || 99)) };
+  }).filter(h => h.areas.length);
 }
 const refName = ref => { for (const g of catalog()) { const it = g.items.find(x => x.ref === ref); if (it) return { group: g.name, t: it.t }; } return { group: '', t: ref }; };
 function starsOf(ref, P) {
@@ -175,7 +181,7 @@ function openRef(ref) {
   if (t === 'm') startMission(+k);
   else if (t === 'c') { startCode(); setChallenge(+k); }
   else if (t === 'k') { const i = TR.findIndex(x => x.id === k); show('train'); if (i >= 0) trainStart(i); }
-  else if (t === 's' && window.SCI && SCI.openEx) { const [a, e] = k.split('/'); SCI.openEx(a, e); }
+  else if (t === 's' && window.SCI) { const [a, e] = k.split('/'); (SCI.open || SCI.openEx)(a, e); }
 }
 function siteStatus(ex, P) {
   const items = ex.items || [], done = items.filter(r => starsOf(r, P) > 0).length;
@@ -187,9 +193,11 @@ function summary(P) {
   return [
     { n: 'Missões', v: sum(f.m), max: MISSIONS.length * 3 },
     { n: 'Blocos', v: sum(f.c), max: CH.length * 3 },
-    { n: 'Treino', v: sum(f.k), max: TR.length * 3 },
-    { n: 'Ciências', v: sum(s), max: window.SCI ? SCI.areas.reduce((a, x) => a + x.ex.length * 3, 0) : 0 }
-  ];
+    { n: 'Treino', v: sum(f.k), max: TR.length * 3 }
+  ].concat(hubAreas().map(({ hub, areas }) => {
+    const ids = new Set(areas.map(a => a.id));
+    return { n: hub, v: Object.entries(s).filter(([k]) => ids.has(k.split('/')[0])).reduce((a, [, v]) => a + (+v || 0), 0), max: areas.reduce((a, x) => a + x.ex.length * 3, 0) };
+  }));
 }
 const progOf = sid => { const p = T.progress.find(x => x.id === sid); return p ? decode(p.data) : {}; };
 
