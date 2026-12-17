@@ -2,7 +2,8 @@
 (function () {
 "use strict";
 const { q, qa, clamp } = SCI;
-const { ico, INK, gauge } = MAQ;
+const { ico, INK, gauge, garage, brick } = MAQ;
+const f1 = n => (+n).toFixed(1);
 const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-family="Baloo 2" font-weight="800" font-size="${o.s || 18}" fill="${o.c || INK}">${t}</text>`;
 
 SCI.area({
@@ -41,7 +42,7 @@ function macaco(A) {
   A.st.innerHTML = `<div class="maq-wrap"><svg class="maq-scene" viewBox="0 0 800 420" id="mv"></svg></div>
     <div class="maq-panel"><div class="maq-ctl"><span style="font-weight:800;color:var(--ink2)">Pistão grande:</span><div class="maq-btns" id="sz">${SIZES.map(k => `<button class="ibtn" data-k="${k}">${k}× maior</button>`).join('')}</div></div>
     <div class="maq-ctl" style="justify-content:center"><button class="ibtn primary" id="pump" style="padding:0 40px;font-size:18px">⬇️ Bombear</button></div></div>`;
-  const sv = q('#mv', A.st);
+  const sv = q('#mv', A.st), BG = garage(800, 420, 380);
   const setK = k => { ratio = k; lift = 0; warned = false; qa('#sz button', A.st).forEach(b => b.classList.toggle('on', +b.dataset.k === k)); sfx('click'); };
   qa('#sz button', A.st).forEach(b => b.onclick = () => { if (!busy) setK(+b.dataset.k); });
   q('#pump', A.st).onclick = () => {
@@ -55,16 +56,17 @@ function macaco(A) {
     const sx = 150, sw = 34, bw = Math.round(34 * Math.sqrt(ratio) * 1.15), bx = 520, top = 170, bot = 360;
     const sp = 200 + stroke * 50; // topo do óleo no cilindro pequeno
     const bp = 250 - lift; // topo do óleo no grande
-    const oil = '#FFC93C';
-    let s = `<rect width="800" height="420" fill="#F4F9FF"/><rect y="380" width="800" height="40" fill="#DDF5EF"/><path d="M0 380H800" stroke="#9FDDB9" stroke-width="4"/>`;
+    const oil = 'url(#oil)';
+    let s = BG;
     s += `<path d="M${bx - 120} ${220 - GOAL}H${bx + 140}" stroke="#1FB36B" stroke-width="4" stroke-dasharray="10 8"/><text x="${bx + 146}" y="${220 - GOAL + 8}" font-size="24">🚩</text>`;
     // óleo e cilindros
     s += `<rect x="${sx - sw / 2}" y="${sp}" width="${sw}" height="${bot - sp}" fill="${oil}"/><rect x="${sx + sw / 2 - 2}" y="${bot - 26}" width="${bx - sx - bw / 2 - sw / 2 + 4}" height="26" fill="${oil}"/><rect x="${bx - bw / 2}" y="${bp}" width="${bw}" height="${bot - bp}" fill="${oil}"/>`;
     s += `<path d="M${sx - sw / 2} ${top}V${bot}H${bx - bw / 2}V${top + 40}M${sx + sw / 2} ${top}V${bot - 26}H${bx - bw / 2}" fill="none" stroke="${INK}" stroke-width="4"/><path d="M${bx + bw / 2} ${top + 40}V${bot}H${bx - bw / 2}" fill="none" stroke="${INK}" stroke-width="4"/>`;
+    if (stroke > 0 && PUSH * ratio >= R[r].kg) s += `<path d="M${sx + sw / 2 + 6} ${bot - 13}H${bx - bw / 2 - 6}" stroke="#fff" stroke-width="4" stroke-dasharray="10 14" stroke-dashoffset="${f1(-stroke * 120)}" opacity=".8"/>`;
     // pistões
-    s += `<rect x="${sx - sw / 2 + 2}" y="${sp - 16}" width="${sw - 4}" height="16" fill="#8C98AD" stroke="${INK}" stroke-width="3"/><path d="M${sx} ${sp - 16}V${sp - 70}" stroke="${INK}" stroke-width="6"/>`;
+    s += `<rect x="${sx - sw / 2 + 2}" y="${sp - 16}" width="${sw - 4}" height="16" fill="url(#metal)" stroke="${INK}" stroke-width="3"/><path d="M${sx} ${sp - 16}V${sp - 70}" stroke="${INK}" stroke-width="6"/>`;
     s += `<path d="M70 ${sp - 110}L${sx + 90} ${sp - 50}" stroke="#5A6684" stroke-width="10" stroke-linecap="round"/><circle cx="${sx}" cy="${sp - 70}" r="6" fill="${INK}"/><text x="${sx + 108}" y="${sp - 40}" font-size="34">✋</text>${T(sx + 108, sp - 82, PUSH + ' kg', { c: '#3E8EF7', s: 16 })}`;
-    s += `<rect x="${bx - bw / 2 + 2}" y="${bp - 22}" width="${bw - 4}" height="22" fill="#8C98AD" stroke="${INK}" stroke-width="3"/><rect x="${bx - 60}" y="${bp - 30}" width="120" height="10" rx="4" fill="#5A6684" stroke="${INK}" stroke-width="2"/>`;
+    s += `<rect x="${bx - bw / 2 + 2}" y="${bp - 22}" width="${bw - 4}" height="22" fill="url(#metal)" stroke="${INK}" stroke-width="3"/><rect x="${bx - 60}" y="${bp - 30}" width="120" height="10" rx="4" fill="#5A6684" stroke="${INK}" stroke-width="2"/>`;
     s += `<text x="${bx}" y="${bp - 36}" text-anchor="middle" font-size="70">${R[r].e}</text>${T(bx, bp - 108, R[r].kg + ' kg', { s: 20 })}`;
     // manômetros: mesma pressão nos dois lados
     s += `<g transform="translate(${(sx + bx) / 2 - 20} 300)">${gauge(0, 0, 34, pres)}${T(0, 52, 'pressão', { s: 14, c: '#5A6684' })}</g>`;
@@ -99,7 +101,7 @@ function vapor(A) {
   A.st.innerHTML = `<div class="maq-wrap"><svg class="maq-scene" viewBox="0 0 800 420" id="vv"></svg></div>
     <div class="maq-panel"><div class="maq-ctl"><label class="maq-spd" style="font-size:16px;font-weight:800;color:var(--ink2)"><span>🔥 Fogo</span><input type="range" id="fire" min="0" max="100" value="0"></label></div>
     <div class="maq-ctl" style="justify-content:center"><button class="ibtn" id="valve" style="padding:0 30px;font-size:17px"></button></div></div>`;
-  const sv = q('#vv', A.st), fi = q('#fire', A.st), vb = q('#valve', A.st);
+  const sv = q('#vv', A.st), fi = q('#fire', A.st), vb = q('#valve', A.st), BG = brick(800, 420, 390);
   const setOpen = v => { open = v; vb.innerHTML = v ? '🔴 Fechar válvula' : '🟢 Abrir válvula'; vb.className = 'ibtn ' + (v ? 'stop' : 'go'); };
   setOpen(false);
   vb.onclick = () => { sfx('click'); setOpen(!open); };
@@ -108,9 +110,9 @@ function vapor(A) {
     const cx = 610, cy = 230, FR = 84, cr = 30, rx = 520; // volante e manivela
     const px = cx + cr * Math.cos(th), py = cy + cr * Math.sin(th);
     const rodL = 150, pistX = px - Math.sqrt(rodL * rodL - (py - cy) * (py - cy)); // posição do pistão
-    let s = `<rect width="800" height="420" fill="#F4F9FF"/><rect y="390" width="800" height="30" fill="#E9C79A"/><path d="M0 390H800" stroke="#C99A62" stroke-width="4"/>`;
+    let s = BG;
     // caldeira e fogo
-    s += `<rect x="40" y="210" width="250" height="110" rx="50" fill="#C3CCDA" stroke="${INK}" stroke-width="4"/><path d="M60 265H270" stroke="#8C98AD" stroke-width="3"/><rect x="60" y="320" width="210" height="70" fill="#5A6684" stroke="${INK}" stroke-width="3"/>`;
+    s += `<rect x="70" y="120" width="26" height="96" fill="#5A6684" stroke="${INK}" stroke-width="3"/>${[0, 1, 2, 3].map(i => { const k = ((t * .5 + i / 4) % 1); return fire > .05 ? `<circle cx="${f1(83 + k * 50)}" cy="${f1(110 - k * 100)}" r="${f1(8 + k * 22)}" fill="#8C98AD" opacity="${f1((1 - k) * .55 * fire)}"/>` : ''; }).join('')}<rect x="40" y="210" width="250" height="110" rx="50" fill="url(#boil)" stroke="${INK}" stroke-width="4"/>${[90, 160, 230].map(x => `<circle cx="${x}" cy="226" r="3" fill="#5A6684"/><circle cx="${x}" cy="304" r="3" fill="#5A6684"/>`).join('')}<path d="M60 265H270" stroke="#8C98AD" stroke-width="3"/><rect x="60" y="320" width="210" height="70" fill="#5A6684" stroke="${INK}" stroke-width="3"/>`;
     for (let i = 0; i < 5; i++) { const h = fire * (40 + 10 * Math.sin(t * 9 + i * 2)); if (h > 2) s += `<path d="M${80 + i * 40} 384q-14 ${-h * .5} 0 ${-h}q14 ${h * .5} 0 ${h}z" fill="${i % 2 ? '#FF8A3D' : '#FFC93C'}"/>`; }
     s += `<g transform="translate(160 170)">${gauge(0, 0, 38, P / 120, [[.42, .75, '#1FB36B'], [.79, 1, '#E5484D']])}</g><path d="M160 196V210" stroke="${INK}" stroke-width="5"/>`;
     // válvula de segurança

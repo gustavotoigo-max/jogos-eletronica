@@ -84,7 +84,7 @@ function talha(A) {
     <div class="maq-panel"><div class="maq-ctl"><div class="maq-btns" id="opts">${[1, 2, 4].map(k => `<button class="ibtn" data-n="${k}">${k === 1 ? '1 corda' : k + ' cordas'}</button>`).join('')}</div>
     <button class="ibtn primary" id="pull" style="padding:0 34px;font-size:18px;touch-action:none">💪 Puxar</button></div>
     <div class="maq-gauges" style="margin:0"><div class="maq-g">Força que precisa<b id="need"></b></div><div class="maq-g">Você aguenta<b>${MAX} kg</b></div><div class="maq-g">Corda puxada<b id="rope"></b></div></div></div>`;
-  const sv = q('#tv', A.st), pull = q('#pull', A.st);
+  const sv = q('#tv', A.st), pull = q('#pull', A.st), BG = MAQ.site(800, 440, FLOOR);
   const setN = k => { n = k; h = 0; pulled = 0; warned = false; qa('#opts button', A.st).forEach(b => b.classList.toggle('on', +b.dataset.n === k)); sfx('click'); };
   qa('#opts button', A.st).forEach(b => b.onclick = () => setN(+b.dataset.n));
   const start = e => { e.preventDefault(); pulling = true; }, stop = () => { pulling = false; };
@@ -94,7 +94,7 @@ function talha(A) {
   const draw = t => {
     const x0 = 360, sp = 30, pr = 14, by = FLOOR - BOX - h * 90, topY = 70; // by = topo da caixa
     const bot = by - 34; // altura das polias de baixo
-    let s = `<rect width="800" height="440" fill="#F4F9FF"/><rect y="${FLOOR}" width="800" height="60" fill="#DDF5EF"/><path d="M0 ${FLOOR}H800" stroke="#9FDDB9" stroke-width="4"/><rect x="200" y="30" width="420" height="16" rx="6" fill="#8C98AD" stroke="${INK}" stroke-width="3"/>`;
+    let s = BG + `<rect x="200" y="30" width="420" height="16" rx="3" fill="#FF8A3D" stroke="${INK}" stroke-width="3"/>${[0,1,2,3,4,5,6].map(i => `<path d="M${214 + i * 60} 32l30 12" stroke="#C4581E" stroke-width="3"/>`).join('')}<path d="M210 46V${FLOOR}M610 46V${FLOOR}" stroke="#FF8A3D" stroke-width="10"/>`;
     s += `<path d="M150 ${FLOOR - GOAL * 90 - BOX}H340" stroke="#1FB36B" stroke-width="4" stroke-dasharray="10 8"/><text x="120" y="${FLOOR - GOAL * 90 - BOX + 9}" font-size="26">🚩</text>`;
     // cordas
     const xs = Array.from({ length: n + 1 }, (_, k) => x0 + k * sp);
