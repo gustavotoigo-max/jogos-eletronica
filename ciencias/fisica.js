@@ -80,7 +80,7 @@ SCI.area({
       id: 'imas', t: 'Ímãs: gruda ou empurra?', ico: () => `<svg viewBox="0 0 330 80">${magnet(5, 40, 'S', 150)}${magnet(170, 40, 'S', 150)}</svg>`,
       h: ['Polos diferentes (N e S) se atraem.', 'Polos iguais (N e N, S e S) se empurram.'],
       run: A => {
-        const R = [['S', 'S'], ['S', 'N'], ['N', 'S'], ['N', 'N']].map(([a, b]) => {
+        const R = shuffle([['S', 'S'], ['S', 'N'], ['N', 'S'], ['N', 'N']]).map(([a, b]) => {
           const att = a === b; // polos de frente diferentes = atraem
           return { say: 'Olhe os polos que estão de frente. O que vai acontecer?', v: magnetsSVG(a, b), o: ['🧲➡️⬅️<small>Atraem</small>', '⬅️🧲➡️<small>Se repelem</small>'], a: att ? 0 : 1, why: att ? 'Polos diferentes se atraem!' : 'Polos iguais se empurram!', after: vis => { vis.innerHTML = magnetsSVG(a, b, true); return 900; } };
         });
@@ -144,7 +144,8 @@ SCI.area({
             <g transform="translate(${lx} ${CY})"><rect x="-44" y="-12" width="40" height="24" rx="6" fill="#5A6684" stroke="#fff" stroke-width="2"/><path d="M-6 -16h12v32h-12z" fill="#FFC93C"/></g>`;
           chk && chk(dt);
         });
-        const setR = () => { xi.value = r === 1 ? 70 : 20; A.say(R[r].say); chk = SCI.holdCheck(A, () => Math.abs(hs - R[r].h) < 14, () => { A.step(r === 1 ? 'Longe = sombra pequena!' : 'Perto = sombra grande!', () => { r++; setR(); }, 1400); }, .8); };
+        const setR = () => { xi.value = [60, 20, 70][r]; A.say(R[r].say); // começa sempre longe da marca (antes a 2ª rodada já começava certa e passava sozinha)
+          chk = SCI.holdCheck(A, () => Math.abs(hs - R[r].h) < 14, () => { A.step(r === 1 ? 'Longe = sombra pequena!' : 'Perto = sombra grande!', () => { r++; setR(); }, 1400); }, .8); };
         setR();
       }
     },
@@ -196,9 +197,9 @@ SCI.area({
         const moon = (a, b) => scene(`<rect width="400" height="260" fill="#14213D"/>${D.stars(400, 200, 30, 7)}<g>${D.planet('terra', 340, 50, 22)}</g>`, '#C5C9D1', a, b, 'Lua (sem ar)');
         const opts = ['🔨<small>Martelo</small>', '🪶<small>Pena</small>', '🤝<small>Juntos</small>'];
         const pl = k => `<svg viewBox="-40 -40 80 80" style="max-width:90px">${D.planet(k, 0, 0, 30)}</svg>`;
-        E.pick(A, { keep: true, rounds: [
-          { say: 'Na Terra, soltei os dois juntos. Quem chega primeiro no chão?', v: earth(), o: opts, a: 0, why: 'O martelo! O ar freia a pena.', after: v => { v.innerHTML = earth(.6, 3); return 3000; } },
-          { say: 'E na Lua, onde não tem ar?', v: moon(), o: opts, a: 2, why: 'Juntos! Sem ar, nada freia a pena.', after: v => { v.innerHTML = moon(1.4, 1.4); return 1700; } },
+        E.pick(A, { rounds: [
+          { say: 'Na Terra, soltei os dois juntos. Quem chega primeiro no chão?', v: earth(), o: opts, a: 0, keep: true, why: 'O martelo! O ar freia a pena.', after: v => { v.innerHTML = earth(.6, 3); return 3000; } },
+          { say: 'E na Lua, onde não tem ar?', v: moon(), o: opts, a: 2, keep: true, why: 'Juntos! Sem ar, nada freia a pena.', after: v => { v.innerHTML = moon(1.4, 1.4); return 1700; } },
           { say: 'Onde o martelo cai mais rápido?', v: `<div class="sci-row" style="font-size:44px">🔨❓</div>`, o: [pl('lua') + '<small>Lua</small>', pl('terra') + '<small>Terra</small>', pl('jupiter') + '<small>Júpiter</small>'], a: 2, why: 'Júpiter! É gigante e puxa muito mais forte.' }] }, () => A.win());
       }
     },
