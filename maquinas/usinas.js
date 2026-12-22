@@ -318,7 +318,7 @@ function eolica(A) {
       P.set('pulse', 'opacity', on ? 1 : 0); P.flow('pulse', -s.t * 60);
       const lit = !on ? 0 : ok || s.gen > 1600 ? 1 : clamp((s.gen - 600) / 800, .1, .85);
       lightCity(P.R, lit, s.t);
-      if (s.round === 2 && s.rpm > 30 && !s.warn) { s.warn = true; A.bad('Perigo! As pás giram rápido demais. Ângulo em 90°!'); }
+      if (s.round === 2 && s.rpm > 30 && !s.warn) { s.warn = true; A.say('Perigo! As pás giram rápido demais. Ângulo em 90°!', 'oops'); sfx('bad'); } // aviso, não erro: o vento sobe sozinho
       if (P.gauge) {
         P.gauge('w', `${Math.round(s.wind)} m/s ${s.wind > 20 ? '⛈️' : s.wind > 10 ? '💨' : '🍃'}`);
         P.gauge('r', `${Math.round(s.rpm)} voltas/min`);
@@ -359,7 +359,7 @@ function nuclear(A) {
   const R = [
     { d: 1, n: 0, say: 'Agora levante as barras de controle devagar até a pressão ficar no verde.', done: 'A cidade acendeu! O calor vira vapor, o vapor gira a turbina.', ok: s => s.P >= 60 && s.P <= 80, hold: 2.5 },
     { d: 1.5, n: 1, say: 'Anoiteceu: a cidade quer mais energia e a pressão caiu. Ajuste as barras!', done: 'Isso! Menos barras dentro do reator = mais calor e mais energia.', ok: s => s.P >= 60 && s.P <= 80, hold: 2.5 },
-    { d: 1, n: 0, say: 'Hora da manutenção. Desligue o reator com segurança: barras todas para baixo.', done: 'Reator desligado com segurança. Ótimo trabalho, operador!', ok: s => s.rods >= .95 && s.P < 10, hold: 1 }
+    { d: 1.5, n: 0, say: 'Hora da manutenção. Desligue o reator com segurança: barras todas para baixo.', done: 'Reator desligado com segurança. Ótimo trabalho, operador!', ok: s => s.rods >= .95 && s.P < 10, hold: 1 }
   ].map(x => Object.assign(x, { enter: s => { s.dem = x.d; s.nightT = x.n; } }));
   let ri = null;
   MAQ.plant(A, {

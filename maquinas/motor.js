@@ -452,7 +452,7 @@ MAQ.board = function (A, cfg) {
   A.loop(dt => {
     frame(dt); chk && chk(dt);
     // conta como erro só a primeira vez em cada montagem
-    if (S.jam && S.on && !jamWas) { jamWas = true; if (!S.mistakeShown) { S.mistakeShown = true; A.bad(cfg.jamMsg || 'Travou! Quando engrenagens formam um triângulo, uma quer girar para cada lado. Tire uma.'); } }
+    if (S.jam && S.on && !jamWas) { jamWas = true; if (!S.mistakeShown) { S.mistakeShown = true; if (cfg.jamMsg) { A.say(cfg.jamMsg, 'oops'); sfx('bad'); } /* máquina que já vem travada: é a demonstração, não um erro da criança */ else A.bad('Travou! Quando engrenagens formam um triângulo, uma quer girar para cada lado. Tire uma.'); } }
     if (!S.jam) jamWas = false;
     const stallLoad = S.stall && !S.devs.some(d => d.kind === 'drum' && d.L <= d.Lmin + .5);
     if (stallLoad && !stallWas) { stallWas = true; if (!S.mistakeShown) { S.mistakeShown = true; A.bad(cfg.stallMsg || 'O motor não aguenta! Faça a engrenagem pequena girar a grande: fica mais devagar, mas com mais força.'); } }
