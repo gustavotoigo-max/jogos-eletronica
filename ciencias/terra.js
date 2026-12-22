@@ -26,7 +26,7 @@ SCI.area({
   ex: [
     {
       id: 'ordem', t: 'Planetas em ordem', ico: () => ico(`<rect width="120" height="84" rx="10" fill="#14213D"/>${D.planet('sol', 4, 42, 22)}${D.planet('mercurio', 38, 42, 4)}${D.planet('venus', 52, 42, 6)}${D.planet('terra', 68, 42, 6)}${D.planet('marte', 82, 42, 5)}${D.planet('jupiter', 102, 42, 10)}`),
-      say: 'Coloque os planetas em ordem, do mais perto do Sol ao mais longe.', h: ['Começa por Mercúrio, o mais perto do Sol.', 'Frase para lembrar: Minha Vó Tem Muitas Joias, Só Usa No Natal (Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno).'],
+      say: 'Coloque os planetas em ordem, do mais perto do Sol ao mais longe.', h: ['Começa por Mercúrio, o mais perto do Sol.', 'Frase para lembrar: Minha Vó Tem Muitas Joias, Só Usa Novas (Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno).'],
       run: A => E.order(A, { ends: [PSVG('sol', 34) + 'Sol', '<span style="font-size:30px">❄️</span>longe'], items: ['mercurio', 'venus', 'terra', 'marte', 'jupiter', 'saturno', 'urano', 'netuno'].map(k => ({ h: pchip(k) })), no: () => 'Ainda não é a vez desse. Qual vem agora, mais perto do Sol?' }, () => A.win('O Sistema Solar está em ordem!'))
     },
     {

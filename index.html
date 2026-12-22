@@ -1518,7 +1518,7 @@ const SYM={
 const MEMP=[['bat','bat3',{},'Pilha'],['led','led',{color:'R'},'LED'],['lamp','lamp',{},'Lâmpada'],['res','res',{ohm:220},'Resistor'],['sw','sw',{closed:false},'Interruptor'],['motor','motor',{},'Motor'],['buzzer','buzzer',{},'Buzzer'],['btn','btn',{},'Botão'],['am','am',{},'Amperímetro'],['vm','vm',{},'Voltímetro']];
 const M={cards:[],open:[],moves:0,pairs:0,lock:false,mode:'pic',level:'easy',P:6};
 function memOpts(){$$('#memhead [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===M.mode));$$('#memhead [data-level]').forEach(b=>b.classList.toggle('on',b.dataset.level===M.level));}
-function newMemory(){const P=M.level==='hard'?10:6;M.P=P;const set=MEMP.slice(0,P);const cards=[];
+function newMemory(){const P=M.level==='hard'?10:6;M.P=P;const set=shuffle(MEMP.slice()).slice(0,P);/* no fácil, 6 pares sorteados entre os 10 */const cards=[];
   set.forEach(([k,t,p,n])=>{cards.push(M.mode==='same'?{k,kind:'sym',n}:{k,kind:'pic',t,p,n});cards.push({k,kind:'sym',n});});
   Object.assign(M,{cards:shuffle(cards),open:[],moves:0,pairs:0,lock:false});memOpts();
   const g=$('#memgrid');g.style.gridTemplateColumns=`repeat(${P===10?(innerWidth<760?4:5):(innerWidth<760?3:4)},minmax(0,1fr))`;g.style.maxWidth=P===10?'900px':'760px';

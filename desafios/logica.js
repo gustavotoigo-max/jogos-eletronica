@@ -28,23 +28,31 @@ function sudokuHoles(sol, n, bh, bw, holes) {
 const SUD_SYM = n => n === 4 ? range(4).map(i => `<svg viewBox="0 0 40 40">${shape([0, 2, 1, 3][i], 20, 20, 15, COR[i])}</svg>`) : range(n).map(i => String(i + 1));
 
 /* ---------- grade lógica ---------- */
-const KIDS = [['👧🏽', 'Ana'], ['👦🏻', 'Leo'], ['👧🏼', 'Bia'], ['👦🏾', 'Davi']];
-const PETS = ['🐶', '🐱', '🐰', '🐢'];
-function logicClues(n) {
-  const sol = shuffle(range(n)), perms = [];
+const KIDS = [['👧🏽', 'Ana'], ['👦🏻', 'Leo'], ['👧🏼', 'Bia'], ['👦🏾', 'Davi'], ['🧒🏽', 'Rafa']];
+const PETS = ['🐶', '🐱', '🐰', '🐢', '🦜'];
+// pistas: ['x', criança, bicho] não tem; ['v', criança, bicho] tem; ['ko', criança, [bicho, bicho]] tem um dos dois;
+// ['po', bicho, [criança, criança]] o bicho é de uma das duas. nível 0: só ✖ e um ✔; 1: mistura com "ou"; 2: quase só "ou"
+const clueFits = (p, [t, a, b]) => t === 'x' ? p[a] !== b : t === 'v' ? p[a] === b : t === 'ko' ? b.includes(p[a]) : b.some(k => p[k] === a);
+function logicClues(n, lv = 0) {
+  const perms = [];
   const perm = (a, k) => { if (k === n) return perms.push(a.slice()); for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; perm(a, k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
   perm(range(n), 0);
-  const fits = (p, cl) => cl.every(([k, v, yes]) => (p[k] === v) === yes);
-  const count = cl => perms.filter(p => fits(p, cl)).length;
-  let pool = [];
-  range(n).forEach(k => range(n).forEach(v => { if (sol[k] !== v) pool.push([k, v, false]); }));
-  pool = shuffle(pool);
-  if (n > 3) { const k = rnd(0, n - 1); pool.unshift([k, sol[k], true]); }
-  const cl = [];
-  for (const c of pool) { if (count(cl) === 1) break; cl.push(c); }
-  for (let i = cl.length - 1; i >= 0; i--) { const t = cl.slice(0, i).concat(cl.slice(i + 1)); if (count(t) === 1) cl.splice(i, 1); }
-  return { sol, cl: shuffle(cl) };
+  const count = cl => perms.filter(p => cl.every(c => clueFits(p, c))).length;
+  for (let t = 0; ; t++) {
+    const sol = shuffle(range(n)), neg = [], ou = [];
+    range(n).forEach(k => range(n).forEach(j => { if (sol[k] !== j) { neg.push(['x', k, j]); ou.push(['ko', k, shuffle([sol[k], j])]); } if (k !== j) ou.push(['po', sol[k], shuffle([k, j])]); }));
+    let pool;
+    if (lv === 0) { pool = shuffle(neg); if (n > 3) { const k = rnd(0, n - 1); pool.unshift(['v', k, sol[k]]); } }
+    else pool = lv === 1 ? shuffle(ou.concat(neg)) : shuffle(ou).concat(shuffle(neg));
+    const cl = [];
+    for (const c of pool) { if (count(cl) === 1) break; cl.push(c); }
+    for (let i = cl.length - 1; i >= 0; i--) { const r = cl.slice(0, i).concat(cl.slice(i + 1)); if (count(r) === 1) cl.splice(i, 1); }
+    const nou = cl.filter(c => c[0] === 'ko' || c[0] === 'po').length;
+    // com "ou": pelo menos 3 pistas desse tipo e uma lista que caiba na tela
+    if (lv === 0 || t > 60 || (nou >= 3 && cl.length <= (n > 4 ? 8 : 7))) return { sol, cl: shuffle(cl) };
+  }
 }
+DES.logicClues = logicClues; DES.clueFits = clueFits; // usado nos testes
 
 /* ---------- matriz de figuras ---------- */
 const fig = (f, s = 60) => {
@@ -143,15 +151,17 @@ SCI.area({
     },
     {
       id: 'quemtem', t: 'Quem tem qual bicho?', ico: () => emo('🕵️', 54),
-      h: ['✖ quer dizer "não tem". ✔ quer dizer "tem".', 'Marque ✖ na grade para cada pista. Clique de novo para ✔.', 'Se numa linha só sobrou um lugar sem ✖, ali é ✔!'],
+      h: ['✖ quer dizer "não tem". ✔ quer dizer "tem".', 'Marque ✖ na grade para cada pista. Clique de novo para ✔.', '"ou" quer dizer que é um dos dois. Então todos os outros levam ✖!', 'Cada bicho tem um dono só: achou um ✔, o resto da linha e da coluna é ✖.', 'Se numa linha ou coluna só sobrou um lugar sem ✖, ali é ✔!'],
       run: A => {
-        const N = [3, 4, 4]; A.rounds(N.length); let r = 0;
+        const N = [[4, 0], [4, 1], [5, 2]]; A.rounds(N.length); let r = 0;
         const play = () => {
-          const n = N[r], { sol, cl } = logicClues(n), kids = KIDS.slice(0, n), pets = PETS.slice(0, n);
+          const [n, lv] = N[r], { sol, cl } = logicClues(n, lv), kids = KIDS.slice(0, n), pets = PETS.slice(0, n);
+          const kid = k => `${kids[k][0]}<b>${kids[k][1]}</b>`, OU = '<em>ou</em>';
+          const clue = ([t, a, b]) => t === 'ko' ? `${kid(a)}<i class="v">✔</i>${pets[b[0]]}${OU}${pets[b[1]]}` : t === 'po' ? `${pets[a]}<i class="v">✔</i>${kid(b[0])}${OU}${kid(b[1])}` : `${kid(a)}<i class="${t}">${t === 'v' ? '✔' : '✖'}</i>${pets[b]}`;
           const m = kids.map(() => pets.map(() => 0));
-          A.say('Leia as pistas e descubra o bicho de cada criança! 🕵️');
-          A.st.innerHTML = `<div class="sci-split"><div class="dz-clues">${cl.map(([k, v, y]) => `<div class="dz-clue">${kids[k][0]}<b>${kids[k][1]}</b><i class="${y ? 'v' : 'x'}">${y ? '✔' : '✖'}</i>${pets[v]}</div>`).join('')}</div>
-            <div class="dz-wrap"><table class="dz-logic"><tr><th></th>${pets.map(p => `<th>${p}</th>`).join('')}</tr>${kids.map((k, i) => `<tr><th>${k[0]}<small>${k[1]}</small></th>${pets.map((_, j) => `<td><button data-k="${i}" data-p="${j}"></button></td>`).join('')}</tr>`).join('')}</table>${btn('Pronto!', 'primary')}</div></div>`;
+          A.say(['Leia as pistas e descubra o bicho de cada criança! 🕵️', 'Agora tem pistas com "ou": é um dos dois!', 'Cinco crianças! Junte as pistas com calma.'][r]);
+          A.st.innerHTML = `<div class="sci-split dz-q"><div class="dz-clues">${cl.map(c => `<div class="dz-clue">${clue(c)}</div>`).join('')}</div>
+            <div class="dz-wrap"><table class="dz-logic${n > 4 ? ' n5' : ''}"><tr><th></th>${pets.map(p => `<th>${p}</th>`).join('')}</tr>${kids.map((k, i) => `<tr><th>${k[0]}<small>${k[1]}</small></th>${pets.map((_, j) => `<td><button data-k="${i}" data-p="${j}"></button></td>`).join('')}</tr>`).join('')}</table>${btn('Pronto!', 'primary')}</div></div>`;
           qa('.dz-logic button', A.st).forEach(b => b.onclick = () => { const i = +b.dataset.k, j = +b.dataset.p; m[i][j] = (m[i][j] + 1) % 3; b.className = ['', 'x', 'v'][m[i][j]]; b.textContent = ['', '✖', '✔'][m[i][j]]; sfx('click'); });
           q('.dz-btn', A.st).onclick = () => {
             const full = m.every(row => row.filter(v => v === 2).length === 1);

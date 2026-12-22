@@ -1,7 +1,7 @@
 /* Oficina Faísca — Máquinas: Pressão (macaco hidráulico, máquina a vapor, pressão da água) */
 (function () {
 "use strict";
-const { q, qa, clamp } = SCI;
+const { q, qa, clamp, shuffle, pick } = SCI;
 const { ico, INK, gauge, garage, brick } = MAQ;
 const f1 = n => (+n).toFixed(1);
 const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-family="Baloo 2" font-weight="800" font-size="${o.s || 18}" fill="${o.c || INK}">${t}</text>`;
@@ -14,7 +14,7 @@ SCI.area({
     {
       id: 'macaco', t: 'Macaco hidráulico', ico: () => ico(`<rect x="14" y="40" width="18" height="36" fill="#FFC93C" stroke="${INK}" stroke-width="2.5"/><rect x="60" y="44" width="48" height="32" fill="#FFC93C" stroke="${INK}" stroke-width="2.5"/><rect x="32" y="66" width="28" height="10" fill="#FFC93C"/><text x="84" y="38" text-anchor="middle" font-size="30">🚗</text>`),
       say: 'Você empurra com 20 kg de força. Escolha o pistão grande e bombeie para erguer.',
-      h: ['O óleo passa a mesma pressão para os dois lados.', 'Pistão 10 vezes maior = força 10 vezes maior!', 'Mas o pistão grande sobe só um pouquinho a cada bombada.'],
+      h: ['O óleo passa a mesma pressão para os dois lados.', 'Pistão 4 vezes maior = força 4 vezes maior: 20 kg × 4 = 80 kg.', 'Mas o pistão grande sobe só um pouquinho a cada bombada.', 'Faça a conta antes: escolha o menor pistão que aguenta o peso.'],
       run: A => macaco(A)
     },
     {
@@ -35,21 +35,28 @@ SCI.area({
 /* macaco hidráulico                                                   */
 /* ------------------------------------------------------------------ */
 function macaco(A) {
-  const R = [{ kg: 40, e: '🛵', n: 'Moto' }, { kg: 90, e: '🐄', n: 'Vaca' }, { kg: 180, e: '🚗', n: 'Carro' }];
-  const PUSH = 20, GOAL = 56, SIZES = [2, 5, 10];
+  // Cada carga pede um pistão diferente. As bombadas são contadas: pistão pequeno demais não tem força,
+  // grande demais sobe devagar e as bombadas acabam. Só o menor pistão que aguenta o peso resolve.
+  const PUSH = 20, GOAL = 56, SIZES = [2, 4, 6, 10];
+  const CARGAS = { 2: [{ kg: 30, e: '🐕', n: 'o cachorro' }, { kg: 35, e: '🐖', n: 'o porco' }], 4: [{ kg: 60, e: '🐑', n: 'a ovelha' }, { kg: 75, e: '🛵', n: 'a moto' }], 6: [{ kg: 100, e: '🎹', n: 'o piano' }, { kg: 110, e: '🐄', n: 'a vaca' }], 10: [{ kg: 180, e: '🚗', n: 'o carro' }, { kg: 190, e: '🚜', n: 'o trator' }] };
+  const need = k => Math.ceil(GOAL / (60 / k) - 1e-9); // bombadas para chegar na bandeira
+  const R = shuffle(SIZES).slice(0, 3).map(k => Object.assign({ k, max: need(k) + 1 }, pick(CARGAS[k])));
   A.rounds(R.length);
-  let r = 0, ratio = 2, lift = 0, stroke = 0, pumping = 0, warned = false, busy = false, pres = 0;
+  let r = 0, ratio = 2, lift = 0, stroke = 0, pumping = 0, warned = false, busy = false, pres = 0, used = 0, tried = false, lift0 = 0;
+  MAQ.last = { macaco: { R, get r() { return r; }, get ratio() { return ratio; }, get used() { return used; } } };
   A.st.innerHTML = `<div class="maq-wrap"><svg class="maq-scene" viewBox="0 0 800 420" id="mv"></svg></div>
     <div class="maq-panel"><div class="maq-ctl"><span style="font-weight:800;color:var(--ink2)">Pistão grande:</span><div class="maq-btns" id="sz">${SIZES.map(k => `<button class="ibtn" data-k="${k}">${k}× maior</button>`).join('')}</div></div>
-    <div class="maq-ctl" style="justify-content:center"><button class="ibtn primary" id="pump" style="padding:0 40px;font-size:18px">⬇️ Bombear</button></div></div>`;
+    <div class="maq-ctl" style="justify-content:center"><button class="ibtn primary" id="pump" style="padding:0 40px;font-size:18px">⬇️ Bombear</button><span id="pb" style="font-weight:800;color:var(--ink2);letter-spacing:2px"></span></div></div>`;
   const sv = q('#mv', A.st), BG = garage(800, 420, 380);
-  const setK = k => { ratio = k; lift = 0; warned = false; qa('#sz button', A.st).forEach(b => b.classList.toggle('on', +b.dataset.k === k)); sfx('click'); };
+  const dots = () => { q('#pb', A.st).textContent = '●'.repeat(R[r].max - used) + '○'.repeat(used); };
+  const setK = k => { ratio = k; lift = 0; lift0 = 0; pumping = 0; stroke = 0; used = 0; warned = false; tried = false; qa('#sz button', A.st).forEach(b => b.classList.toggle('on', +b.dataset.k === k)); dots(); sfx('click'); };
   qa('#sz button', A.st).forEach(b => b.onclick = () => { if (!busy) setK(+b.dataset.k); });
   q('#pump', A.st).onclick = () => {
     if (busy || pumping) return;
-    pumping = 1; sfx('click');
+    if (used >= R[r].max) { A.say('Acabaram as bombadas. Escolha outro pistão!', 'oops'); sfx('bad'); return; }
+    pumping = 1; tried = true; used++; lift0 = lift; dots(); sfx('click');
     const force = PUSH * ratio;
-    if (force < R[r].kg) { if (!warned) { warned = true; A.bad(`Não subiu! Com o pistão ${ratio}× a força é ${force} kg. ${R[r].n} pesa ${R[r].kg} kg.`); } else sfx('bad'); }
+    if (force < R[r].kg) { if (!warned) { warned = true; A.bad(`Não subiu! Com o pistão ${ratio}× a força é ${force} kg, e ${R[r].n} pesa ${R[r].kg} kg.`); } else sfx('bad'); }
   };
   const draw = () => {
     const ok = PUSH * ratio >= R[r].kg;
@@ -70,20 +77,25 @@ function macaco(A) {
     s += `<text x="${bx}" y="${bp - 36}" text-anchor="middle" font-size="70">${R[r].e}</text>${T(bx, bp - 108, R[r].kg + ' kg', { s: 20 })}`;
     // manômetros: mesma pressão nos dois lados
     s += `<g transform="translate(${(sx + bx) / 2 - 20} 300)">${gauge(0, 0, 34, pres)}${T(0, 52, 'pressão', { s: 14, c: '#5A6684' })}</g>`;
-    s += T(bx, 400 + 14, `força: ${PUSH * ratio} kg`, { c: ok ? '#1FB36B' : '#E5484D', s: 18 });
+    s += tried ? T(bx, 400 + 14, `força: ${PUSH * ratio} kg`, { c: ok ? '#1FB36B' : '#E5484D', s: 18 }) : T(bx, 400 + 14, `força: ${PUSH} kg × ${ratio} = ?`, { s: 18 });
     sv.innerHTML = s;
   };
-  const setR = () => { setK(r === 0 ? 2 : ratio); busy = false; A.say(r === 0 ? 'Erga a moto até a bandeira. Clique em Bombear!' : r === 1 ? 'Agora uma vaca de 90 kg. Precisa de força maior!' : 'Um carro de 180 kg! Qual pistão aguenta?'); };
+  const setR = () => {
+    const c = R[r]; setK(pick(SIZES.filter(k => k !== c.k))); busy = false; // começa num pistão que não é a resposta
+    A.say(r === 0 ? `Erga ${c.n} (${c.kg} kg) até a bandeira com até ${c.max} bombadas. Qual pistão? Faça a conta antes!` : `Agora ${c.n}: ${c.kg} kg, até ${c.max} bombadas. Qual pistão?`);
+  };
   A.loop(dt => {
     if (pumping) {
       pumping += dt * 3.2;
-      const ok = PUSH * ratio >= R[r].kg;
-      const s0 = stroke;
-      stroke = pumping < 2 ? (ok ? pumping - 1 : Math.min(.25, pumping - 1)) : 0;
-      if (pumping >= 2) { pumping = 0; stroke = 0; }
-      if (ok && stroke > s0) lift = Math.min(GOAL, lift + (stroke - s0) * 60 / ratio);
+      const ok = PUSH * ratio >= R[r].kg, fim = pumping >= 2;
+      stroke = fim ? 0 : ok ? pumping - 1 : Math.min(.25, pumping - 1);
+      // cada bombada ergue sempre 60/pistão, em qualquer computador (não depende da velocidade da tela)
+      if (ok) lift = Math.min(GOAL, lift0 + (fim ? 1 : pumping - 1) * 60 / ratio);
+      if (fim) pumping = 0;
       pres = clamp(R[r].kg / (ratio * 70), 0, 1) * (stroke > 0 ? 1 : .8);
-      if (ok && lift >= GOAL && !busy) { busy = true; A.step(`Subiu! Pistão ${ratio}× maior: a força ficou ${ratio}× maior.`, () => { r++; setR(); }, 2200); }
+      if (ok && lift >= GOAL && !busy) { busy = true; A.step(`Subiu! Pistão ${ratio}× maior: força de ${PUSH} × ${ratio} = ${PUSH * ratio} kg.`, () => { r++; setR(); }, 2200); }
+      // força de sobra, mas o pistão é grande demais: as bombadas acabam antes da bandeira
+      else if (fim && ok && used >= R[r].max && !busy && !warned) { warned = true; A.bad(`Acabaram as bombadas! O pistão ${ratio}× tem força de sobra, mas sobe devagar. Tente um menor.`); }
     } else pres += (R[r].kg / (ratio * 70) * (lift > 0 ? .8 : 0) - pres) * Math.min(1, dt * 3);
     draw();
   });

@@ -43,6 +43,13 @@
 .dz-clue b{font-family:var(--f-display);font-size:16px}
 .dz-clue i{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:26px}
 .dz-clue i.x{color:var(--bad)}.dz-clue i.v{color:var(--good)}
+.dz-clue em{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--ink2)}
+/* grade lógica: a tabela fica do tamanho dela e as pistas ocupam o resto; com 5 crianças as casas encolhem */
+.sci-split.dz-q{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:760px){.sci-split.dz-q{grid-template-columns:minmax(0,1fr)}}
+.dz-clue{flex-wrap:wrap}
+.dz-logic.n5 td button{width:54px;height:50px;font-size:24px}
+.dz-logic.n5 th{font-size:30px}
 
 /* código secreto */
 .dz-peg{width:46px;height:46px;border-radius:50%;border:3px solid #1E2944;display:inline-block;box-shadow:inset -4px -5px 0 rgba(0,0,0,.15)}
