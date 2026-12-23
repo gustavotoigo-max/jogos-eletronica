@@ -441,7 +441,7 @@ function renderOpts() {
     catch (e) { console.warn(e); await refresh(); toastTop('Não consegui salvar: ' + e.message); }
     if (cur === 'prof' && profView === 'list' && profTab === 'opts') renderOpts();
   };
-  $('#tuShortT').onclick = () => tocarVideoCurto(tocou => { if (!tocou) toastTop('O vídeo não tocou. Confira a internet e se o YouTube está liberado nesta rede.'); });
+  $('#tuShortT').onclick = () => tocarVideoCurto(tocou => { if (!tocou) toastTop('O vídeo não tocou. Confira a internet desta rede.'); });
 }
 function printCards() {
   const site = location.href.split('#')[0];
