@@ -921,11 +921,14 @@ function liveFrame(){
   for(const c of comps){const x=out.c[c.id];
     if(c.type==='led'&&!c.burnt&&x.Ia>.07){c.burnt=true;changed=true;sfx('pop');toast('Queimou! Toque no LED para trocar');if(L.mission)say('Ops, energia demais para o LED! Toque nele para trocar.','oops');}
     if(TYPES[c.type].polar&&!c.burnt&&x.V<-1.5){c.burnt=true;changed=true;sfx('pop');toast('O capacitor estourou! A listra − vai no lado negativo.');}}
-  if(out.short&&!L.lastShort){toast('Curto-circuito! A fonte esquenta');sfx('bad');}
+  if(out.short&&!L.lastShort)curto();
   L.lastShort=out.short;
   if(changed){update();return;}
   refreshComps();
 }
+/* começou um curto: se o professor ligou o vídeo (turma/curto.js), a simulação espera ele acabar */
+function curto(){const aviso=()=>{SIM.hold=false;toast('Curto-circuito! A fonte esquenta');sfx('bad');};
+  if(window.onCurto&&window.onCurto(aviso)){SIM.hold=true;buzz(false);}else aviso();}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#boardwrap').appendChild(e);setTimeout(()=>e.remove(),2700);}
 
 function compName(c){const T=TYPES[c.type];return T.kind==='led'?'LED '+LEDC[c.color].n:T.n;}
@@ -944,7 +947,7 @@ function readout(){const c=L.sel&&byId(L.sel);const el=$('#readout');if(!c){el.i
 /* rAF: simulation, motors, current flow, scope */
 let lastT=performance.now(),frameN=0;
 function loop(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;frameN++;
-  if(!$('#lab').hidden&&L.comps.length){
+  if(!$('#lab').hidden&&L.comps.length&&!SIM.hold){
     if(SIM.run){try{liveFrame();}catch(e){console.error(e);}}
     if(L.sim){
       for(const c of L.comps)if(c.type==='motor'){const sp=(L.sim.c[c.id]&&L.sim.c[c.id].speed)||0;L.ang[c.id]=((L.ang[c.id]||0)+sp*dt*600)%360;const e=document.getElementById('r_'+c.id);if(e)e.setAttribute('transform',`rotate(${L.ang[c.id]})`);}
