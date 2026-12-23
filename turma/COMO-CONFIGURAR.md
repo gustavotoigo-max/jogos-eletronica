@@ -22,13 +22,14 @@ Essas chaves podem ficar públicas no GitHub: quem protege os dados são as regr
 
 ## Como usar
 
-**Professor:** botão **Entrar** (canto de cima) → *Sou professor* → e-mail e senha do passo 3. A Área do professor tem três abas:
+**Professor:** botão **Entrar** (canto de cima) → *Sou professor* → e-mail e senha do passo 3. A Área do professor tem quatro abas:
 
 - **Alunos:** digite o nome e, se quiser, o usuário e a senha (pelo menos 6 letras ou números), e clique em **Criar login**. Em branco, o site cria o usuário pelo primeiro nome e uma senha de 6 números. A senha fica visível para você. **Imprimir cartões** gera um cartãozinho por aluno. Também dá para trocar o nome, trocar a senha (**Nova senha**: digite a que quiser ou deixe em branco para o site criar) ou remover o aluno (apaga o login, as respostas e as estrelas dele). A tabela mostra as estrelas de cada um e o último acesso.
 - **Tarefas:** três tipos, cada um enviado para **todos** (inclusive quem entrar depois) ou para os **alunos que você marcar**:
   - **Atividades do site:** escolha missões, desafios de blocos, jogos do treino e desafios de ciências. O aluno vê a lista na tarefa, abre cada um com um clique, e a tarefa fica pronta quando ele ganha estrelas em todos.
   - **Tarefa de circuito** e **Tarefa de blocos:** você escreve o enunciado (o aluno pode ouvir em voz alta), monta o que o aluno recebe e a resposta certa, e escolhe a correção automática (desligada, só certo/errado, mostra onde errou, ou mostra também a resposta). Você vê quem enviou, quantas tentativas, abre a resposta de cada aluno, deixa um recado e marca *Está certo* ou *Pedir para refazer*.
 - **Andamento:** uma tabela da turma toda: estrelas em cada parte do site e a situação de cada tarefa.
+- **Opções:** liga ou desliga o **Vídeo no curto-circuito** (começa desligado). Ligado, o vídeo aparece quando um circuito entra em curto e some no fim; depois o simulador segue normal. Vale para o professor e para todos os alunos com login. O vídeo é do YouTube: se a rede da escola bloquear, o site segue sem ele.
 
 **Aluno:** **Entrar** → *Sou aluno* → usuário e senha do cartão. As tarefas aparecem na página inicial, com selo de *nova*, *recado* ou *✓*. Tudo o que ele joga (missões, blocos, treino, memória, ciências) é salvo na conta dele. Em computador compartilhado, a sessão termina ao fechar o navegador, e ao sair as estrelas dele somem daquele computador (continuam guardadas no servidor).
 

@@ -162,3 +162,10 @@
 .tu-siteitem b{font-family:var(--f-display);font-size:18px;line-height:1.15}
 .tu-siteitem .stars svg{width:20px;height:20px}
 .tu-siteitem.done{outline-color:#9ADBB8}
+
+/* vídeo no curto-circuito */
+.tu-ops{max-width:640px}
+.tu-ops input{width:22px;height:22px;accent-color:var(--mint)}
+.tu-curto{position:fixed;inset:0;z-index:110;background:rgba(12,18,34,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;animation:pop .25s}
+.tu-curto-v{height:min(78vh,calc((100vw - 32px)*16/9));aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000}
+.tu-curto-v iframe{width:100%;height:100%;border:0;display:block;pointer-events:none} /* sem cliques: a criança não sai para o YouTube */
