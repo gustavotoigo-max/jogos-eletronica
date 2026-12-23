@@ -5,6 +5,8 @@ const { q, qa, el, shuffle, clamp, D, E } = SCI;
 const ico = inner => `<svg viewBox="0 0 120 84">${inner}</svg>`;
 const emo = (e, s = 54) => ico(`<text x="60" y="${42 + s * .36}" text-anchor="middle" font-size="${s}">${e}</text>`);
 const svgPt = (sv, e) => { const p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(sv.getScreenCTM().inverse()); };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = SCI.pick;
 const ok = (A, cond, good, bad, next) => { if (A.busy || A.won) return false; if (cond) { A.step(good, next, 1500); return true; } A.bad(bad); return false; };
 
 /* balança: lado = {b: caixas, c: cubos} */
@@ -53,9 +55,21 @@ SCI.area({
   ex: [
     {
       id: 'balanca', t: 'Balança misteriosa', ico: () => `<svg viewBox="0 0 600 300">${balanceSVG({ b: 1, c: 2 }, { b: 0, c: 5 }).replace(/<svg[^>]*>|<\/svg>/g, '')}</svg>`,
-      h: ['A balança está equilibrada: os dois lados pesam igual.', 'Tire o mesmo número de cubos dos dois lados, de cabeça.', 'Duas caixas iguais: divida o que sobrou por 2.'],
+      h: ['A balança está equilibrada: os dois lados pesam igual.', 'Tire o mesmo dos dois lados, de cabeça: cubos e também caixas.', 'Sobraram só caixas de um lado? Divida os cubos igualmente entre elas.'],
       run: A => {
-        const R = [[{ b: 1, c: 3 }, { b: 0, c: 7 }, 4, [4, 3, 7, 10]], [{ b: 2, c: 0 }, { b: 0, c: 8 }, 4, [4, 8, 6, 2]], [{ b: 1, c: 5 }, { b: 2, c: 0 }, 5, [5, 3, 10, 2]], [{ b: 2, c: 1 }, { b: 0, c: 9 }, 4, [4, 5, 8, 3]]];
+        // sorteada a cada vez: uma caixa, caixas iguais, caixas dos dois lados e conta em dois passos
+        const gen = lv => {
+          let L, Rr, x;
+          if (lv === 0) { x = rnd(2, 6); const c = rnd(1, Math.min(4, 9 - x)); L = { b: 1, c }; Rr = { b: 0, c: x + c }; }
+          else if (lv === 1) { const b = rnd(2, 3); x = rnd(2, b === 2 ? 5 : 3); L = { b, c: 0 }; Rr = { b: 0, c: b * x }; }
+          else if (lv === 2) { x = rnd(2, 5); const c = rnd(1, 3); L = { b: 2, c }; Rr = { b: 1, c: x + c }; }
+          else if (rnd(0, 1)) { x = rnd(2, 4); const c = rnd(1, Math.min(3, 10 - 2 * x)); L = { b: 2, c }; Rr = { b: 0, c: 2 * x + c }; }
+          else { x = rnd(2, 4); const c = rnd(0, 1); L = { b: 3, c }; Rr = { b: 1, c: 2 * x + c }; }
+          if (rnd(0, 1)) [L, Rr] = [Rr, L];
+          const o = [x]; shuffle([x + 1, x - 1, x + 2, 2 * x, Math.abs(L.c - Rr.c), L.c + Rr.c, Math.max(L.c, Rr.c)]).forEach(v => { if (o.length < 4 && v > 0 && !o.includes(v)) o.push(v); });
+          return [L, Rr, x, o];
+        };
+        const R = [0, 1, 2, 3].map(gen);
         E.pick(A, { rounds: R.map(([L, Rr, x, o]) => ({
           say: 'A balança está equilibrada. Quanto vale cada caixa ❓?', v: balanceSVG(L, Rr, null), o, a: 0, why: `Cada caixa vale ${x}!`,
           after: v => { v.innerHTML = balanceSVG(L, Rr, x); return 600; },
@@ -67,7 +81,9 @@ SCI.area({
       id: 'pizza', t: 'Frações de pizza', ico: () => emo('🍕', 56),
       h: ['O número de baixo diz em quantas partes a pizza foi cortada.', 'O número de cima diz quantas partes pintar.', '1/2 é metade, mesmo cortada em 8: 4 pedaços!'],
       run: A => {
-        const R = [[3, 4], [2, 3], [5, 8], [1, 2, 8], [3, 6]];
+        // sorteada a cada vez; nas duas últimas a pizza vem cortada em outro número de pedaços (frações equivalentes)
+        const d1 = pick([3, 4]), d2 = pick([5, 6]);
+        const R = [[rnd(1, d1 - 1), d1], [rnd(2, d2 - 1), d2], [pick([3, 5, 7]), 8], pick([[1, 2, 6], [1, 2, 8], [1, 3, 6], [1, 4, 8], [3, 4, 8], [2, 3, 6]]), pick([[2, 4, 6], [3, 6, 8], [4, 6, 3], [6, 8, 4], [4, 8, 6], [2, 6, 3]])];
         A.rounds(R.length); let r = 0, on = [];
         A.st.innerHTML = `<div class="sci-split"><svg viewBox="0 0 300 300" id="pz" class="big" style="max-width:380px;margin:auto"></svg><div class="sci-col" style="align-items:center"><div class="target"><div class="sym" id="fr" style="font-size:54px"></div><div class="tx">Pinte essa parte<br>da pizza</div></div><div class="meter"><span>pintado <b id="pc">0</b></span></div><button class="ibtn primary" id="ok" style="padding:0 30px">Pronto!</button></div></div>`;
         const pz = q('#pz', A.st);
@@ -82,7 +98,7 @@ SCI.area({
       id: 'reta', t: 'Reta numérica', ico: () => ico(`<path d="M6 50h108" stroke="#1E2944" stroke-width="3"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${15 + i * 15} 44v12" stroke="#1E2944" stroke-width="2"/>`).join('')}<text x="66" y="38" font-size="26">🐸</text>`),
       h: ['Números negativos ficam à esquerda do zero.', '2,5 fica no meio do caminho entre 2 e 3.'],
       run: A => {
-        const R = [6, -4, 2.5, -1.5]; A.rounds(R.length); let r = 0, v = 0, drag = false;
+        const R = [rnd(3, 9), -rnd(2, 9), rnd(1, 8) + .5, -(rnd(1, 8) + .5)]; A.rounds(R.length); let r = 0, v = 0, drag = false;
         A.st.innerHTML = `<svg viewBox="0 0 640 220" id="sv" class="big" style="touch-action:none"></svg><div class="sci-row" style="margin-top:10px"><button class="ibtn primary" id="ok" style="padding:0 30px">Pular aqui!</button></div>`;
         const sv = q('#sv', A.st), X = n => 320 + n * 29;
         const draw = () => { let t = ''; for (let n = -10; n <= 10; n++) t += `<path d="M${X(n)} 140v${n % 5 ? 14 : 24}" stroke="#1E2944" stroke-width="${n ? 2.5 : 4}"/>${n % 1 === 0 ? `<text x="${X(n)}" y="190" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${n ? 17 : 21}" fill="${n < 0 ? '#E5484D' : n > 0 ? '#1F5FB8' : '#1E2944'}">${n}</text>` : ''}`; for (let n = -9.5; n <= 9.5; n++) t += `<path d="M${X(n)} 140v8" stroke="#1E2944" stroke-width="1.5" opacity=".5"/>`;
@@ -101,12 +117,25 @@ SCI.area({
       h: ['Veja quanto muda de um para o outro.', 'Às vezes soma, às vezes multiplica!'],
       run: A => {
         const seq = a => `<div class="sci-row">${a.map(x => `<div style="min-width:64px;height:70px;border-radius:16px;background:${x === '?' ? '#FFF6D8' : 'var(--paper)'};border:2px ${x === '?' ? 'dashed var(--volt2)' : 'solid var(--line)'};display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:32px;padding:0 10px">${x}</div>`).join('')}</div>`;
-        E.pick(A, { rounds: [
-          { say: 'Que número vem agora?', v: seq([2, 4, 6, 8, '?']), o: ['10', '9', '12'], a: 0, why: 'Soma 2 a cada vez!' },
-          { say: 'E aqui, qual forma vem?', v: seq(['🔴', '🔺', '🔺', '🔴', '🔺', '🔺', '🔴', '?']), o: ['🔺', '🔴', '🟦'], a: 0, why: 'O padrão é 🔴🔺🔺.' },
-          { say: 'Hmm… e agora?', v: seq([1, 4, 9, 16, '?']), o: ['25', '20', '32'], a: 0, why: '1×1, 2×2, 3×3, 4×4, 5×5 = 25!' },
-          { say: 'Este dobra!', v: seq([3, 6, 12, 24, '?']), o: ['48', '27', '36'], a: 0, why: 'Cada um é o dobro do anterior.' },
-          { say: 'Desafio! Some os dois de antes.', v: seq([1, 1, 2, 3, 5, 8, '?']), o: ['13', '11', '16'], a: 0, why: '5 + 8 = 13. É a sequência de Fibonacci!' }] }, () => A.win());
+        // sequências sorteadas a cada vez; a dica do botão 💡 acompanha a rodada
+        let dica = ''; A.hintFn = () => A.hi < 2 ? null : dica;
+        const ar = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+        const num = (say, t, why, hint, wrongs) => { const ans = t[t.length - 1], o = [ans]; [...wrongs, ans + 1, ans - 1, ans + 2, ans + 10].forEach(w => { if (o.length < 3 && w > 0 && !o.includes(w)) o.push(w); }); return { say, v: () => { dica = hint; return seq([...t.slice(0, -1), '?']); }, o: o.map(String), a: 0, why }; };
+        const soma = () => { const a = rnd(1, 9), d = rnd(2, 6), t = ar(5, i => a + i * d); return num('Que número vem agora?', t, `Soma ${d} a cada vez!`, 'Quanto aumenta de um número para o outro?', [t[4] + d, t[4] - 1]); };
+        const formas = () => {
+          const F = shuffle(['🔴', '🔺', '🟦', '⭐', '🟢', '🟨']).slice(0, 3), u = pick([[0, 1, 1], [0, 0, 1], [0, 1, 2], [0, 1, 1, 2], [0, 0, 1, 2], [0, 1, 0, 2]]), p = u.length, n = p * 2 + rnd(0, p === 3 ? 2 : 1);
+          return { say: 'E aqui, qual forma vem?', v: () => { dica = 'Procure o pedaço que se repete.'; return seq([...ar(n, i => F[u[i % p]]), '?']); }, o: F, a: u[n % p], why: `O padrão é ${u.map(i => F[i]).join('')}.` };
+        };
+        const meio = () => pick([
+          () => { const k = rnd(1, 3), t = ar(5, i => (k + i) * (k + i)); return num('Hmm… e agora?', t, `${k}×${k}, ${k + 1}×${k + 1}, ${k + 2}×${k + 2}… e ${k + 4}×${k + 4} = ${t[4]}!`, 'Tente multiplicar um número por ele mesmo.', [t[3] + t[3] - t[2], t[4] + 2]); },
+          () => { const a = rnd(30, 50), d = rnd(3, 7), t = ar(5, i => a - i * d); return num('Hmm… e agora?', t, `Tira ${d} a cada vez!`, 'Os números estão diminuindo. Quanto diminui de cada vez?', [t[4] + 1, t[4] - d]); },
+          () => { const a = rnd(1, 5), k = rnd(1, 3), t = [a]; for (let i = 0; i < 4; i++) t.push(t[i] + k + i); return num('Hmm… e agora?', t, `Soma ${k}, depois ${k + 1}, depois ${k + 2}… agora soma ${k + 3}!`, 'O pulo aumenta a cada vez.', [t[3] + k + 2, t[4] + 2]); }])();
+        const vezes = () => { const m = pick([2, 2, 3]), a = m === 2 ? rnd(1, 5) : rnd(1, 2), t = ar(5, i => a * m ** i); return num('Este cresce depressa!', t, `Cada um é o ${m === 2 ? 'dobro' : 'triplo'} do anterior.`, 'Aqui não é soma: tente multiplicar.', [t[3] + t[3] - t[2], t[4] + t[0] * m, t[4] - t[1]]); };
+        const desafio = () => pick([
+          () => { const a = rnd(1, 3), b = rnd(1, 4), t = [a, b]; for (let i = 2; i < 7; i++) t.push(t[i - 1] + t[i - 2]); return num('Desafio! Qual é a regra?', t, `${t[4]} + ${t[5]} = ${t[6]}. Cada um é a soma dos dois de antes!${a === 1 && b === 1 ? ' É a sequência de Fibonacci!' : ''}`, 'Tente somar os dois números de antes.', [t[5] + t[5] - t[4], t[6] + 2]); },
+          () => { const a = rnd(1, 4), b = pick([10, 20, 50]), d = pick([5, 10]), t = [a, b, a + 1, b + d, a + 2, b + 2 * d, a + 3]; return num('Desafio! Qual é a regra?', t, `São duas sequências misturadas: ${a}, ${a + 1}, ${a + 2}, ${a + 3} e ${b}, ${b + d}, ${b + 2 * d}.`, 'Olhe um número sim, um não.', [b + 3 * d, b + 2 * d + 1]); },
+          () => { const a = rnd(1, 3), t = [a]; for (let i = 0; i < 4; i++) t.push(t[i] * 2 + 1); return num('Desafio! Qual é a regra?', t, `Dobra e soma 1: ${t[3]} × 2 + 1 = ${t[4]}.`, 'Dobre o número. Quase! O que falta?', [t[3] * 2, t[3] + t[3] - t[2]]); }])();
+        E.pick(A, { rounds: [soma(), formas(), meio(), vezes(), desafio()] }, () => A.win());
       }
     },
     {
@@ -114,7 +143,13 @@ SCI.area({
       h: ['O lado direito é o espelho do esquerdo.', 'Quadradinho colado na linha do espelho: o reflexo também fica colado nela.'],
       run: A => {
         const C = 10, Rw = 8, S = 44;
-        const P = [[[1, 3], [1, 4], [2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4], [4, 3], [4, 4], [5, 4], [0, 2], [0, 3]], [[0, 4], [1, 3], [1, 4], [2, 3], [2, 4], [3, 3], [3, 4], [4, 2], [4, 3], [4, 4], [5, 1], [5, 2], [5, 4], [6, 4], [7, 3]], [[1, 1], [1, 4], [2, 1], [2, 2], [2, 4], [3, 1], [3, 3], [3, 4], [4, 1], [4, 4], [5, 1], [5, 4], [6, 0], [6, 1], [7, 0]]];
+        // manchas sorteadas na metade esquerda, sempre com um quadradinho colado no espelho; a última cresce também na diagonal
+        const gen = (n, diag) => {
+          const y0 = rnd(2, 5), S = new Map([[y0 + ',4', [y0, 4]]]), D = diag ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (let g = 0; S.size < n && g < 2000; g++) { const [y, x] = pick([...S.values()]), [dy, dx] = pick(D), ny = y + dy, nx = x + dx; if (ny >= 0 && ny < Rw && nx >= 0 && nx < 5) S.set(ny + ',' + nx, [ny, nx]); }
+          return [...S.values()];
+        };
+        const P = [gen(9, false), gen(13, false), gen(16, true)];
         A.rounds(P.length); let r = 0, on = new Set();
         A.st.innerHTML = `<svg viewBox="0 0 ${C * S + 20} ${Rw * S + 20}" id="sv" class="big" style="max-width:560px;margin:auto"></svg><div class="sci-row" style="margin-top:10px"><button class="ibtn" id="clr">Limpar</button><button class="ibtn primary" id="ok" style="padding:0 30px">Pronto!</button></div>`;
         const sv = q('#sv', A.st);
@@ -128,9 +163,12 @@ SCI.area({
     },
     {
       id: 'angulos', t: 'Ângulos', ico: () => ico(`<path d="M20 70h80M20 70L70 20" stroke="#1E2944" stroke-width="4" stroke-linecap="round"/><path d="M50 70a30 30 0 0 0 -9 -21" fill="none" stroke="#E07A3F" stroke-width="4"/>`),
-      h: ['90° é o ângulo reto, como o canto de um caderno.', '180° é uma linha reta.', '45° é metade do ângulo reto.'],
+      h: ['90° é o ângulo reto, como o canto de um caderno.', '180° é uma linha reta.', '45° é metade do ângulo reto.', '135° é um ângulo reto (90°) e mais metade (45°).'],
       run: A => {
-        const R = [[90, 1, 'Faça um ângulo de 90° (ângulo reto).'], [45, 1, 'Agora 45°.'], [180, 1, 'Agora 180°.'], [135, 1, 'Agora 135°.'], [90, 0, 'Sem o número! Faça um ângulo reto.']];
+        // ângulos sorteados a cada vez; as duas últimas rodadas são sem números
+        const NOME = { 90: 'um ângulo reto', 45: 'metade de um ângulo reto', 180: 'uma linha reta (meia-volta)', 135: 'um ângulo reto e meio' };
+        const mid = shuffle([pick([30, 45, 60]), pick([120, 135, 150]), pick([15, 75, 105, 165])]), cego = shuffle([90, 45, 135, 180]).slice(0, 2);
+        const R = [[90, 1, 'Faça um ângulo de 90° (ângulo reto).'], ...mid.map(t => [t, 1, `Agora ${t}°.`]), [cego[0], 0, `Sem os números! Faça ${NOME[cego[0]]}.`], [cego[1], 0, `De novo sem números: ${NOME[cego[1]]}.`]];
         A.rounds(R.length); let r = 0, a = 30, drag = false;
         A.st.innerHTML = `<svg viewBox="0 0 600 340" id="sv" class="big" style="touch-action:none"></svg><div class="sci-row" style="margin-top:10px"><button class="ibtn primary" id="ok" style="padding:0 30px">Pronto!</button></div>`;
         const sv = q('#sv', A.st), O = [300, 290], L = 230;
@@ -140,7 +178,7 @@ SCI.area({
         A.on(sv, 'pointerdown', e => { drag = true; sv.setPointerCapture(e.pointerId); setA(e); });
         A.on(sv, 'pointermove', e => { if (drag) setA(e); });
         A.on(sv, 'pointerup', () => drag = false);
-        const setR = () => { a = R[r][0] === 90 ? 30 : 60; A.say(R[r][2]); draw(); };
+        const setR = () => { a = R[r][0] >= 90 ? 30 : 150; A.say(R[r][2]); draw(); };
         q('#ok', A.st).onclick = () => { const T = R[r][0], tol = R[r][1] ? 0 : 10; ok(A, Math.abs(a - T) <= tol, R[r][1] ? 'Isso!' : `Muito bem! Deu ${a}°.`, a < T ? 'Abra mais o ângulo.' : 'Feche um pouco o ângulo.', () => { r++; setR(); }); };
         setR();
       }
@@ -168,13 +206,17 @@ SCI.area({
       id: 'grafico', t: 'Gráfico de barras', ico: () => ico(`<path d="M14 76h96M14 76V8" stroke="#1E2944" stroke-width="3"/>${[44, 28, 16, 34].map((v, i) => `<rect x="${24 + i * 22}" y="${76 - v * 1.4}" width="16" height="${v * 1.4}" rx="3" fill="${['#FFC93C', '#EC4D6A', '#8E6CEF', '#E5484D'][i]}"/>`).join('')}`),
       h: ['Cada barra mostra quantos votos.', 'Leia o número na linha da altura da barra.'],
       run: A => {
-        const DATA = [['🍌', 8, '#FFC93C'], ['🍎', 5, '#E5484D'], ['🍇', 3, '#8E6CEF'], ['🍓', 6, '#EC4D6A']];
-        const chart = `<svg viewBox="0 0 520 300" style="max-width:560px">${[0, 2, 4, 6, 8, 10].map(v => `<path d="M60 ${260 - v * 22}H500" stroke="#E7EEF7" stroke-width="2"/><text x="44" y="${265 - v * 22}" text-anchor="end" font-size="16" font-weight="800" fill="#5A6684">${v}</text>`).join('')}${[1, 3, 5, 7, 9].map(v => `<path d="M60 ${260 - v * 22}H500" stroke="#F2F6FB" stroke-width="1.5"/>`).join('')}<path d="M60 260H500M60 260V30" stroke="#1E2944" stroke-width="3"/>${DATA.map(([e, v, c], i) => `<rect x="${90 + i * 105}" y="${260 - v * 22}" width="60" height="${v * 22}" rx="8" fill="${c}"/><text x="${120 + i * 105}" y="292" text-anchor="middle" font-size="26">${e}</text>`).join('')}</svg>`;
+        // votos sorteados a cada vez (todos diferentes: um só vencedor), para a resposta não morar sempre no mesmo botão
+        const vals = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 4);
+        const DATA = [['🍌', '#FFC93C', 'Banana', 'a'], ['🍎', '#E5484D', 'Maçã', 'a'], ['🍇', '#8E6CEF', 'Uva', 'a'], ['🍓', '#EC4D6A', 'Morango', 'o']].map(([e, c, n, art], i) => ({ e, c, n, art, v: vals[i] }));
+        const top = DATA.reduce((a, b) => b.v > a.v ? b : a), low = DATA.reduce((a, b) => b.v < a.v ? b : a), one = SCI.pick(DATA.filter(d => d !== top)), tot = vals.reduce((a, b) => a + b, 0);
+        const near = c => [c, ...shuffle([-3, -2, -1, 1, 2, 3].filter(k => c + k > 0)).slice(0, 2).map(k => c + k)].map(String);
+        const chart = `<svg viewBox="0 0 520 300" style="max-width:560px">${[0, 2, 4, 6, 8, 10].map(v => `<path d="M60 ${260 - v * 22}H500" stroke="#E7EEF7" stroke-width="2"/><text x="44" y="${265 - v * 22}" text-anchor="end" font-size="16" font-weight="800" fill="#5A6684">${v}</text>`).join('')}${[1, 3, 5, 7, 9].map(v => `<path d="M60 ${260 - v * 22}H500" stroke="#F2F6FB" stroke-width="1.5"/>`).join('')}<path d="M60 260H500M60 260V30" stroke="#1E2944" stroke-width="3"/>${DATA.map((d, i) => `<rect x="${90 + i * 105}" y="${260 - d.v * 22}" width="60" height="${d.v * 22}" rx="8" fill="${d.c}"/><text x="${120 + i * 105}" y="292" text-anchor="middle" font-size="26">${d.e}</text>`).join('')}</svg>`;
         E.pick(A, { rounds: [
-          { say: 'A turma votou na fruta favorita. Qual ganhou?', v: chart, o: ['🍌', '🍎', '🍇', '🍓'], a: 0, keep: true, why: 'Banana: 8 votos!' },
-          { say: 'Quantos votos teve o 🍓?', v: chart, o: ['6', '5', '7'], a: 0, why: 'Morango: 6 votos.' },
-          { say: 'A 🍌 teve quantos votos a mais que a 🍇?', v: chart, o: ['5', '8', '11'], a: 0, why: '8 − 3 = 5.' },
-          { say: 'Quantas crianças votaram no total?', v: chart, o: ['22', '20', '18'], a: 0, why: '8 + 5 + 3 + 6 = 22.' }] }, () => A.win());
+          { say: 'A turma votou na fruta favorita. Qual ganhou?', v: chart, o: DATA.map(d => d.e), a: DATA.indexOf(top), keep: true, why: `${top.n}: ${top.v} votos!` },
+          { say: `Quantos votos teve ${one.art} ${one.e}?`, v: chart, o: near(one.v), a: 0, why: `${one.n}: ${one.v} votos.` },
+          { say: `${top.art.toUpperCase()} ${top.e} teve quantos votos a mais que ${low.art} ${low.e}?`, v: chart, o: [top.v - low.v, top.v, top.v + low.v].map(String), a: 0, why: `${top.v} − ${low.v} = ${top.v - low.v}.` },
+          { say: 'Quantas crianças votaram no total?', v: chart, o: near(tot), a: 0, why: `${vals.join(' + ')} = ${tot}.` }] }, () => A.win());
       }
     },
     {
@@ -187,18 +229,24 @@ SCI.area({
       h: ['Quanto maior a parte azul, mais chance de cair no azul.', '1 parte de 4 iguais = 1/4.'],
       run: A => {
         const sp = (s, lbl) => spinner(s).replace('<svg ', `<svg data-l="${lbl}" `) + `<small>${lbl}</small>`;
-        E.pick(A, { keep: true, rounds: [
-          { say: 'Em qual roleta é mais fácil cair no AZUL?', v: '', o: [sp([[AZ, .25], [AM, .75]], 'A'), sp([[AZ, .75], [VM, .25]], 'B'), sp([[AZ, .5], [VD, .5]], 'C')], a: 1, why: 'B: o azul ocupa 3/4 da roleta!', after: v => { v.innerHTML = spinner([[AZ, .75], [VM, .25]], 1080 + 200); return 2200; } },
+        // as roletas trocam de lugar (e de letra) a cada vez: a certa não é sempre a B
+        const trio = (list, right) => { const L = shuffle(list.map((s, i) => ({ s, ok: i === right }))); return { o: L.map((x, i) => sp(x.s, 'ABC'[i])), a: L.findIndex(x => x.ok), l: 'ABC'[L.findIndex(x => x.ok)] }; };
+        const T1 = trio([[[AZ, .25], [AM, .75]], [[AZ, .75], [VM, .25]], [[AZ, .5], [VD, .5]]], 1), T3 = trio([[[AZ, .5], [AM, .25], [VM, .25]], [[AZ, 1 / 3], [AM, 1 / 3], [VM, 1 / 3]], [[AZ, .6], [AM, .2], [VM, .2]]], 1);
+        const C3 = shuffle([[AZ, '🟦', 'Azul'], [AM, '🟨', 'Amarelo'], [VM, '🟥', 'Vermelho']]);
+        E.pick(A, { rounds: [
+          { say: 'Em qual roleta é mais fácil cair no AZUL?', v: '', o: T1.o, a: T1.a, keep: true, why: `${T1.l}: o azul ocupa 3/4 da roleta!`, after: v => { v.innerHTML = spinner([[AZ, .75], [VM, .25]], 1080 + 200); return 2200; } },
           { say: 'Qual a chance de cair no azul?', v: spinner([[AZ, .25], [AM, .25], [VM, .25], [VD, .25]]), o: ['1/4', '1/2', '3/4'], a: 0, why: '1 parte de 4: 1/4.' },
-          { say: 'Em qual roleta todas as cores têm a MESMA chance?', v: '', o: [sp([[AZ, .5], [AM, .25], [VM, .25]], 'A'), sp([[AZ, 1 / 3], [AM, 1 / 3], [VM, 1 / 3]], 'B'), sp([[AZ, .6], [AM, .2], [VM, .2]], 'C')], a: 1, why: 'B: três partes iguais.' },
-          { say: 'Nesta roleta, o que é mais provável?', v: spinner([[AZ, .5], [AM, .125], [VM, .375]]), o: ['🟦<small>Azul</small>', '🟨<small>Amarelo</small>', '🟥<small>Vermelho</small>'], a: 0, why: 'Azul: metade da roleta.' }] }, () => A.win());
+          { say: 'Em qual roleta todas as cores têm a MESMA chance?', v: '', o: T3.o, a: T3.a, keep: true, why: `${T3.l}: três partes iguais.` },
+          { say: 'Nesta roleta, o que é mais provável?', v: spinner([[C3[0][0], .5], [C3[1][0], .125], [C3[2][0], .375]]), o: C3.map(c => `${c[1]}<small>${c[2]}</small>`), a: 0, why: `${C3[0][2]}: metade da roleta.` }] }, () => A.win());
       }
     },
     {
       id: 'tesouro', t: 'Mapa do tesouro', ico: () => emo('🗺️', 54),
       h: ['Primeiro ande para o lado (número de baixo).', 'Depois suba (número do lado).', '(3, 5): 3 para o lado, 5 para cima.'],
       run: A => {
-        const R = [[3, 2], [5, 4], [0, 3], [6, 6], [2, 0]]; A.rounds(R.length); let r = 0, found = [];
+        // tesouros sorteados: os dois primeiros com x ≠ y (trocar a ordem dá errado), um no eixo de cada lado
+        let R; do { R = [[rnd(1, 7), rnd(1, 6)], [rnd(1, 7), rnd(1, 6)], [0, rnd(1, 6)], [rnd(1, 7), rnd(1, 6)], [rnd(1, 7), 0]]; } while (R[0][0] === R[0][1] || R[1][0] === R[1][1] || new Set(R.map(p => p.join())).size < 5);
+        A.rounds(R.length); let r = 0, found = [];
         const S = 60, OX = 70, OY = 400;
         A.st.innerHTML = `<svg viewBox="0 0 580 450" id="sv" class="big" style="max-width:620px;margin:auto"></svg>`;
         const sv = q('#sv', A.st);

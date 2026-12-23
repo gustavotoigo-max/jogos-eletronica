@@ -4,11 +4,6 @@
 const { rnd, rpick, range, ico, emo, check, btn, COR, q, qa, el, shuffle } = DES;
 
 /* ---------- robô ---------- */
-const MAPS = [
-  { m: ['R.....', '.##.#.', '...#..', '.#...#', '.#.#..', '...#.*'] },
-  { m: ['..#..*', '#.#.#.', '..#...', '.##.#.', '....#.', 'R.#...'] },
-  { m: ['#.....', '....*#', '......', '.....#', '....#.', 'R...#.'], loop: 4, max: 3 }
-];
 const DIR = { '↑': [-1, 0], '↓': [1, 0], '←': [0, -1], '→': [0, 1] };
 function parseMap(M) {
   const n = M.length; let R, S; const rock = M.map((row, r) => [...row].map((ch, c) => { if (ch === 'R') R = [r, c]; if (ch === '*') S = [r, c]; return ch === '#'; }));
@@ -16,6 +11,32 @@ function parseMap(M) {
   const dist = M.map(row => [...row].map(() => -1)); dist[R[0]][R[1]] = 0; const Q = [R];
   while (Q.length) { const [r, c] = Q.shift(); Object.values(DIR).forEach(([dr, dc]) => { const a = r + dr, b = c + dc; if (a >= 0 && b >= 0 && a < n && b < n && !rock[a][b] && dist[a][b] < 0) { dist[a][b] = dist[r][c] + 1; Q.push([a, b]); } }); }
   return { n, R, S, rock, best: dist[S[0]][S[1]] };
+}
+
+// mapas sorteados a cada vez. Níveis 0 e 1: pedras ao acaso, com caminho garantido (o limite de setas é o menor caminho + 2).
+// Nível 2: o caminho é uma escada, que só cabe no limite de 3 setas porque o programa repete.
+function robotMap(level) {
+  const n = 6, rc = i => [Math.floor(i / n), i % n];
+  for (let t = 0; t < 3000; t++) {
+    const g = range(n).map(() => Array(n).fill('.')), put = (i, ch) => { const [r, c] = rc(i); g[r][c] = ch; };
+    if (level < 2) {
+      const cells = shuffle(range(n * n));
+      cells.slice(2, 2 + (level ? 11 : 8)).forEach(i => put(i, '#')); put(cells[0], 'R'); put(cells[1], '*');
+      const m = g.map(r => r.join('')), best = parseMap(m).best;
+      if (best >= (level ? 9 : 6) && best <= (level ? 12 : 8)) return { m };
+    } else {
+      const loop = rnd(3, 5), dv = rpick([-1, 1]), dh = rpick([-1, 1]), prog = shuffle([dv < 0 ? '↑' : '↓', dh < 0 ? '←' : '→']);
+      let r = dv < 0 ? rnd(loop, n - 1) : rnd(0, n - 1 - loop), c = dh < 0 ? rnd(loop, n - 1) : rnd(0, n - 1 - loop);
+      const R = r * n + c, path = new Set([R]);
+      for (let k = 0; k < loop; k++) prog.forEach(d => { r += DIR[d][0]; c += DIR[d][1]; path.add(r * n + c); });
+      // uma pedra no outro começo possível: a ordem das setas importa
+      const alt = [rc(R)[0] + DIR[prog[1]][0], rc(R)[1] + DIR[prog[1]][1]], free = shuffle(range(n * n).filter(i => !path.has(i)));
+      if (Math.random() < .6) put(alt[0] * n + alt[1], '#');
+      free.slice(0, 8).forEach(i => put(i, '#')); put(R, 'R'); put(r * n + c, '*');
+      return { m: g.map(x => x.join('')), loop, max: 3 };
+    }
+  }
+  return { m: ['R.....', '.##.#.', '...#..', '.#...#', '.#.#..', '...#.*'] };
 }
 
 /* ---------- tubos ---------- */
@@ -49,9 +70,9 @@ SCI.area({
       id: 'robo', t: 'Programe o robô', ico: () => emo('🤖', 54),
       h: ['Cada seta anda uma casa.', 'Planeje o caminho inteiro antes de apertar ▶.', 'No último, o programa repete! Pense num pedaço de escada.'],
       run: A => {
-        A.rounds(MAPS.length); let r = 0;
+        A.rounds(3); let r = 0;
         const play = () => {
-          const M = MAPS[r], G = parseMap(M.m), max = M.max || G.best + 2; let prog = [], running = false;
+          const M = robotMap(r), G = parseMap(M.m), max = M.max || G.best + 2; let prog = [], running = false;
           A.say(M.loop ? `O programa vai <b>repetir ${M.loop}×</b>! Use no máximo ${max} setas.` : `Leve o 🤖 até a ⭐ com no máximo ${max} setas.`);
           A.st.innerHTML = `<div class="sci-split"><div class="dz-wrap"><div class="dz-board" style="grid-template-columns:repeat(${G.n},56px)">${G.rock.map((row, i) => row.map((k, j) => `<div class="c ${k ? 'rock' : ''}">${k ? '🪨' : i === G.S[0] && j === G.S[1] ? '⭐' : ''}</div>`).join('')).join('')}<div class="bot">🤖</div></div></div>
             <div class="dz-wrap">${M.loop ? `<div class="dz-big">🔁 ${M.loop}×</div>` : ''}<div class="dz-prog"></div><div class="dz-cmds dz-row">${Object.keys(DIR).map(d => `<button data-d="${d}">${d}</button>`).join('')}</div><div class="dz-row">${btn('▶ Rodar', 'primary')}${btn('Apagar')}</div></div></div>`;
@@ -130,7 +151,7 @@ SCI.area({
       id: 'cifra', t: 'Mensagem secreta', ico: () => ico(`<rect x="20" y="22" width="80" height="40" rx="8" fill="#1E2944"/><text x="60" y="50" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#FFC93C">DDVD</text>`),
       h: ['A chave diz quantas letras a mensagem andou para a frente.', 'Para decifrar, ande para trás no alfabeto.', 'No último, teste chaves até aparecer uma palavra de verdade.'],
       run: A => {
-        const ws = shuffle(WORDS), K = [1, 3, rnd(4, 9)]; A.rounds(K.length); let r = 0;
+        const ws = shuffle(WORDS), K = [1, rnd(2, 4), rnd(5, 11)]; A.rounds(K.length); let r = 0;
         const abc = `<div class="dz-abc">${[...ABC].map((ch, i) => `<span>${ch}<i>${i + 1}</i></span>`).join('')}</div>`;
         const play = () => {
           const w = ws[r], k = K[r], code = shift(w, k);

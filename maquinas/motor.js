@@ -117,7 +117,7 @@ MAQ.board = function (A, cfg) {
     if (d.piece) addPiece(a, d.piece.t, d.piece.r, d.piece.layer || 0, true);
     if (d.kind === 'drum') { d.L = d.L0; }
   });
-  (cfg.pre || []).forEach(p => addPiece(axle(p.i, p.j), p.t, p.r, p.layer || 0, false));
+  (cfg.pre || []).forEach(p => addPiece(axle(p.i, p.j), p.t, p.r, p.layer || 0, !!p.fixed));
   const dev = id => S.devs.find(d => d.id === id);
   S.dev = dev;
 
@@ -153,6 +153,8 @@ MAQ.board = function (A, cfg) {
     if (!xs.length) return '';
     const x1 = Math.min(...xs) - U * .55, x2 = Math.max(...xs) + U * .55, y1 = Math.min(...ys) - U * .55, y2 = Math.max(...ys) + U * .55;
     let h = `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="18" fill="#E8EEF6" stroke="#C9D3E3" stroke-width="2"/>`;
+    // furos em destaque (cfg.mark): um anel que pisca mostra onde a montagem continua
+    (cfg.mark || []).forEach(m => { const [x, y] = pos(m.i, m.j); h += `<circle cx="${x}" cy="${y}" r="${(m.r || 1) * U + 17}" fill="#FFF3C4" stroke="#FFC93C" stroke-width="4" stroke-dasharray="10 7"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle>`; });
     S.axles.forEach(a => { if (a.hole) h += `<circle cx="${a.x}" cy="${a.y}" r="5" fill="#C9D3E3"/><circle cx="${a.x}" cy="${a.y + 1}" r="3" fill="#AEB9CB"/>`; });
     return h;
   };
@@ -311,7 +313,7 @@ MAQ.board = function (A, cfg) {
         else if (S.sel) A.say('Agora clique num furo da placa.');
         return;
       }
-      if (k === 'belt' || k === 'xbelt') { const P = toSvg(e), p = pieceAt(P); if (p && p.t === 'p') { S.sel = k; S.beltFrom = p; renderTray(); draw(); A.say('Agora clique na outra polia.'); } return; }
+      if (k === 'belt' || k === 'xbelt') { const P = toSvg(e), p = pieceAt(P, 'p'); if (p) { S.sel = k; S.beltFrom = p; renderTray(); draw(); A.say('Agora clique na outra polia.'); } return; }
       const P = toSvg(e), a = nearAxle(P);
       if (a) dropPiece(k, a);
     };
@@ -323,9 +325,9 @@ MAQ.board = function (A, cfg) {
     S.belts.slice().forEach(removeBelt);
     S.sel = null; S.beltFrom = null; sfx('del'); renderTray(); rebuild();
   });
-  const pieceAt = P => { // peça da frente primeiro
+  const pieceAt = (P, t) => { // peça da frente primeiro; com t, só peças desse tipo (a correia procura a polia mesmo atrás de uma engrenagem)
     let hit = null;
-    [1, 0].forEach(L => S.pieces.forEach(p => { if (!hit && p.layer === L && Math.hypot(p.ax.x - P.x, p.ax.y - P.y) < p.r * U + 4) hit = p; }));
+    [1, 0].forEach(L => S.pieces.forEach(p => { if (!hit && p.layer === L && (!t || p.t === t) && Math.hypot(p.ax.x - P.x, p.ax.y - P.y) < p.r * U + 4) hit = p; }));
     return hit;
   };
   function markBeltFrom() { const p = S.beltFrom; if (p) gl('fx').innerHTML = `<circle cx="${p.ax.x}" cy="${p.ax.y}" r="${p.r * U + 8}" fill="none" stroke="#FFC93C" stroke-width="5" stroke-dasharray="10 6"/>`; }
@@ -346,11 +348,13 @@ MAQ.board = function (A, cfg) {
   A.on(svg, 'pointerdown', ev => {
     const P0 = toSvg(ev), x0 = ev.clientX, y0 = ev.clientY;
     const beltG = ev.target.closest('.belt');
-    const p = pieceAt(P0);
+    let p = pieceAt(P0);
     if (beltG && !S.sel) { const b = S.belts[+beltG.dataset.b]; if (b) { removeBelt(b); sfx('del'); renderTray(); rebuild(); } return; }
-    if (S.sel === 'belt' || S.sel === 'xbelt') { if (p) beltClick(p); return; }
+    if (S.sel === 'belt' || S.sel === 'xbelt') { p = pieceAt(P0, 'p') || p; if (p) beltClick(p); return; }
     if (S.sel && S.tray[S.sel]) { const a = nearAxle(P0); if (a && dropPiece(S.sel, a)) { if (!S.tray[S.sel]) { S.sel = null; renderTray(); } } return; }
     if (!p) return;
+    // peça fixa na frente de uma peça solta do mesmo eixo: quem a criança quer pegar é a solta de trás
+    if (p.fixed) p = p.ax.pcs.find(x => !x.fixed) || p;
     ev.preventDefault();
     let moved = false; const k = p.t + p.r;
     const mv = e => {
@@ -452,7 +456,7 @@ MAQ.board = function (A, cfg) {
   A.loop(dt => {
     frame(dt); chk && chk(dt);
     // conta como erro só a primeira vez em cada montagem
-    if (S.jam && S.on && !jamWas) { jamWas = true; if (!S.mistakeShown) { S.mistakeShown = true; A.bad(cfg.jamMsg || 'Travou! Quando engrenagens formam um triângulo, uma quer girar para cada lado. Tire uma.'); } }
+    if (S.jam && S.on && !jamWas) { jamWas = true; if (!S.mistakeShown) { S.mistakeShown = true; if (cfg.jamMsg) { A.say(cfg.jamMsg, 'oops'); sfx('bad'); } /* máquina que já vem travada: é a demonstração, não um erro da criança */ else A.bad('Travou! Quando engrenagens formam um triângulo, uma quer girar para cada lado. Tire uma.'); } }
     if (!S.jam) jamWas = false;
     const stallLoad = S.stall && !S.devs.some(d => d.kind === 'drum' && d.L <= d.Lmin + .5);
     if (stallLoad && !stallWas) { stallWas = true; if (!S.mistakeShown) { S.mistakeShown = true; A.bad(cfg.stallMsg || 'O motor não aguenta! Faça a engrenagem pequena girar a grande: fica mais devagar, mas com mais força.'); } }

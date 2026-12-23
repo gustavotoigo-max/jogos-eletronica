@@ -130,7 +130,7 @@ SCI.area({
       id: 'quem', t: 'Quem sou eu?', ico: () => `<svg viewBox="-60 -50 120 100"><g transform="scale(1.4)">${D.atom(3, 4, 0, { shells: 0 })}</g><text x="30" y="-18" font-size="30" font-weight="800" fill="#8E6CEF">?</text></svg>`,
       h: ['Conte só as bolinhas vermelhas: os prótons.', 'O número de prótons é o número atômico. Ele dá o nome ao átomo.'],
       run: A => {
-        const R = [[2, 2, [1, 2, 4]], [3, 4, [3, 4, 7]], [6, 6, [6, 12, 5]], [8, 8, [8, 16, 7]]].map(([p, n, zs]) => ({
+        const R = [[2, 2, [2, 1, 4]], [3, 4, [3, 4, 7]], [6, 6, [6, 12, 5]], [8, 8, [8, 16, 7]]].map(([p, n, zs]) => ({
           say: 'Que átomo é esse? Conte os prótons (vermelhos).', v: nucleus(p, n),
           o: zs.map(z => `${EL[z][0]}<small>${EL[z][1]}</small>`), a: 0, why: `${p} prótons: ${EL[p][1]}!`, no: 'Conte de novo só os vermelhos.'
         }));
@@ -325,11 +325,12 @@ SCI.area({
     {
       id: 'fusao', t: 'Fissão ou fusão?', ico: () => `<svg viewBox="0 0 120 84">${D.planet('sol', 60, 42, 28)}</svg>`,
       h: ['Fissão: um núcleo grande se quebra.', 'Fusão: núcleos pequenos se juntam. É o que acontece no Sol.'],
-      run: A => E.pick(A, { keep: true, rounds: [
+      // a ordem das perguntas é sorteada (as duas animações primeiro), para a resposta não cair sempre no mesmo botão
+      run: A => E.pick(A, { keep: true, rounds: [shuffle([
         { say: 'O que está acontecendo aqui?', v: fissionSVG, o: ['Fissão<small>quebrar</small>', 'Fusão<small>juntar</small>'], a: 0, why: 'Fissão: o núcleo grande se divide.' },
-        { say: 'E aqui?', v: fusionSVG, o: ['Fissão<small>quebrar</small>', 'Fusão<small>juntar</small>'], a: 1, why: 'Fusão: dois núcleos pequenos viram um.' },
+        { say: 'O que está acontecendo aqui?', v: fusionSVG, o: ['Fissão<small>quebrar</small>', 'Fusão<small>juntar</small>'], a: 1, why: 'Fusão: dois núcleos pequenos viram um.' }]), shuffle([
         { say: 'Como o Sol produz luz e calor?', v: `<svg viewBox="-80 -80 160 160" style="max-width:240px">${D.planet('sol', 0, 0, 52)}</svg>`, o: ['Fissão<small>quebrar</small>', 'Fusão<small>juntar</small>'], a: 1, why: 'No Sol, hidrogênios se fundem e viram hélio.' },
-        { say: 'E uma usina nuclear como Angra?', v: `<div style="max-width:340px;width:100%">${plant}</div>`, o: ['Fissão<small>quebrar</small>', 'Fusão<small>juntar</small>'], a: 0, why: 'A usina quebra urânio: fissão. O calor ferve água e gira turbinas.' }] }, () => A.win())
+        { say: 'E uma usina nuclear como Angra?', v: `<div style="max-width:340px;width:100%">${plant}</div>`, o: ['Fissão<small>quebrar</small>', 'Fusão<small>juntar</small>'], a: 0, why: 'A usina quebra urânio: fissão. O calor ferve água e gira turbinas.' }])].flat() }, () => A.win())
     }
   ]
 });

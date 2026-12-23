@@ -52,16 +52,31 @@ SCI.area({
     },
     {
       id: 'combina', t: 'Correia + engrenagem', ico: () => ico(`${beltIco(20, 8, 70, 20)}<g transform="translate(70 42)">${gearSVG(1, .25)}</g>`),
-      say: 'Use correia e engrenagem juntas para erguer o cofre de 600 kg.',
-      h: ['No eixo do meio cabem duas peças: uma polia e uma engrenagem.', 'Polia grande no eixo do meio (correia do motor até ela) e engrenagem pequena na frente.', 'Pequena girando grande dá força. Polia pequena girando grande também!'],
-      run: A => MAQ.board(A, {
-        W: 800, H: 490, scene: sky(800, 490, 470) + mast(620, 60, 470) + goalLine(530, 700, 170),
-        grid: { x0: 60, y0: 50, cols: 8, rows: 9 },
-        motor: { i: 1, j: 7, piece: P1 },
-        devs: [drum({ i: 7, j: 3, piece: { t: 'g', r: 3, layer: 1 }, sheave: { x: 620, y: 60, r: 16 }, L0: 470 - 44 - 60, Lmin: 20, w: 5, gain: 4, kg: '600 kg', loadSVG: `<rect x="-30" y="0" width="60" height="44" rx="6" fill="#8C98AD" stroke="${INK}" stroke-width="3"/><circle cx="12" cy="18" r="8" fill="none" stroke="${INK}" stroke-width="3"/>`, wind: -1 })],
-        tray: { p1: 1, p2: 1, p3: 1, g1: 1, g2: 1, belt: 1 },
-        check: S => S.dev('carga').L <= 110, hold: .3, ok: 'Subiu! Correia + engrenagem multiplicam a força.'
-      })
+      say: 'A engrenagem amarela já gira a verde. No eixo dela cabe também uma polia! Ponha a polia e ligue a correia no motor.',
+      h: ['Duas peças no mesmo furo giram juntas: uma fica atrás e a outra na frente.', 'Arraste uma polia para o furo que brilha, onde está a engrenagem amarela.', 'Depois clique em “Correia”, na polia do motor e na polia nova.', 'O motor não aguenta? Polia pequena girando polia grande dá mais força.'],
+      // A engrenagem pequena já vem encaixada na verde, num eixo em destaque: a criança vê por onde o giro vai passar
+      // e descobre que polia e engrenagem dividem o mesmo eixo. Fica para ela escolher a polia (a pequena não tem força) e ligar a correia.
+      run: A => {
+        const MEIO = { i: 7, j: 7 }; let fase = 'inicio';
+        return MAQ.board(A, {
+          W: 800, H: 490, scene: sky(800, 490, 470) + mast(620, 60, 470) + goalLine(530, 700, 170),
+          grid: { x0: 60, y0: 50, cols: 8, rows: 9 },
+          motor: { i: 1, j: 7, piece: P1 },
+          devs: [drum({ i: 7, j: 3, piece: { t: 'g', r: 3, layer: 1 }, sheave: { x: 620, y: 60, r: 16 }, L0: 470 - 44 - 60, Lmin: 20, w: 5, gain: 4, kg: '600 kg', loadSVG: `<rect x="-30" y="0" width="60" height="44" rx="6" fill="#8C98AD" stroke="${INK}" stroke-width="3"/><circle cx="12" cy="18" r="8" fill="none" stroke="${INK}" stroke-width="3"/>`, wind: -1 })],
+          pre: [{ i: MEIO.i, j: MEIO.j, t: 'g', r: 1, layer: 1, fixed: true }], mark: [MEIO],
+          tray: { p1: 1, p2: 1, p3: 1, belt: 1 },
+          stallMsg: 'O motor não aguenta! Polia pequena girando polia grande dá mais força. Troque a polia do furo que brilha por uma maior.',
+          onChange: S => {
+            const pol = S.pieces.filter(p => p.t === 'p' && !p.fixed), noMeio = pol.some(p => p.ax.i === MEIO.i && p.ax.j === MEIO.j);
+            const f = noMeio ? (S.belts.length ? 'correia' : 'polia') : pol.length ? 'fora' : 'inicio';
+            if (f === fase) return; fase = f;
+            if (f === 'polia') A.say('Isso! Agora a correia: clique em “Correia”, na polia do motor e na polia nova.');
+            else if (f === 'fora') A.say('Essa polia ficou sozinha. Ponha no furo que brilha, junto da engrenagem amarela.');
+            else if (f === 'correia') A.say('Ligado! O giro passa do motor para a correia, a polia, a engrenagem amarela e a verde.');
+          },
+          check: S => S.dev('carga').L <= 110, hold: .3, ok: 'Subiu! A correia leva o giro até a engrenagem amarela, e ela gira a verde.'
+        });
+      }
     },
     {
       id: 'talha', t: 'Polia móvel', ico: () => ico(`<path d="M20 8H100" stroke="#5A6684" stroke-width="6"/><path d="M48 8V60M72 8V60M84 22V70" stroke="#8A5A2B" stroke-width="3"/><circle cx="60" cy="60" r="12" fill="#FFA36B" stroke="${INK}" stroke-width="2.5"/><circle cx="78" cy="22" r="8" fill="#FFA36B" stroke="${INK}" stroke-width="2.5"/><rect x="46" y="68" width="28" height="14" rx="3" fill="#E0A76B" stroke="${INK}" stroke-width="2.5"/>`),

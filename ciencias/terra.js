@@ -19,6 +19,32 @@ function phaseDisk(e, r = 60) {
 }
 const galaxy = (s = 1) => `<g transform="scale(${s})"><circle r="40" fill="#8E6CEF" opacity=".25"/>${[0, 1, 2, 3].map(i => `<path d="M0 0C14 -6 30 4 34 22" fill="none" stroke="#D9CCFF" stroke-width="5" stroke-linecap="round" opacity=".8" transform="rotate(${i * 90})"/>`).join('')}<circle r="9" fill="#FFF3A6"/></g>`;
 
+/* Terra vista de cima do Polo Sul, como um globo olhado por baixo: o Brasil fica reconhecível e a Terra gira no sentido horário.
+   Projeção estereográfica polar (não deforma o formato dos países); a borda do disco é o paralelo 12°N.
+   Contornos simplificados em [longitude, latitude]. */
+const GLOBO = {
+  am: [[-77.5, 8.5], [-75.5, 10.5], [-72, 12.2], [-71.5, 10.8], [-68, 11.5], [-64, 10.5], [-61.5, 10.5], [-60, 8.5], [-57, 6], [-54, 5.8], [-51.5, 4.3], [-50, 1], [-48.5, -0.7], [-44.5, -2.5], [-41.5, -2.9], [-38.5, -3.7], [-35.3, -5.2], [-34.8, -7.2], [-35, -9], [-37, -11], [-38.5, -13], [-39, -16], [-39.7, -18.5], [-40.3, -20.3], [-41, -22], [-42, -23], [-43.5, -23], [-46.3, -24], [-48.5, -25.8], [-48.6, -28], [-50, -29.5], [-52, -32], [-53.4, -33.7], [-54.9, -34.9], [-57, -34.5], [-58.4, -34.6], [-57, -36.5], [-57.6, -38], [-62, -39], [-62.3, -41], [-65, -41], [-63.7, -42.7], [-65.5, -45], [-67.5, -46], [-65.8, -47.8], [-69, -50.5], [-68.4, -52.4], [-65.2, -54.8], [-67.5, -55.8], [-72, -54], [-74.5, -52], [-75.5, -48], [-74, -44], [-73.5, -40], [-73.2, -37], [-71.5, -33], [-71.5, -30], [-70.5, -25], [-70.3, -18.5], [-72.5, -16.5], [-76.2, -13.5], [-77.2, -12], [-79, -8.5], [-81.3, -5], [-80, -3], [-80.9, -1], [-79.5, 1], [-78.5, 2.5], [-77.3, 4], [-77.5, 7]],
+  br: [[-51.5, 4.3], [-50, 1], [-48.5, -0.7], [-44.5, -2.5], [-41.5, -2.9], [-38.5, -3.7], [-35.3, -5.2], [-34.8, -7.2], [-35, -9], [-37, -11], [-38.5, -13], [-39, -16], [-39.7, -18.5], [-40.3, -20.3], [-41, -22], [-42, -23], [-43.5, -23], [-46.3, -24], [-48.5, -25.8], [-48.6, -28], [-50, -29.5], [-52, -32], [-53.4, -33.7], [-53.2, -32.7], [-55.6, -30.9], [-57.6, -30.2], [-55.9, -28.4], [-53.8, -27.2], [-54.6, -25.6], [-54.3, -24.1], [-55.6, -22.5], [-57.9, -22.1], [-57.9, -19.9], [-57.6, -18], [-58.4, -16.3], [-60.2, -16.3], [-60.5, -13.8], [-62.8, -13], [-65.3, -11.7], [-65.4, -9.8], [-68.6, -11], [-70.6, -9.5], [-72.2, -10], [-73.8, -7.4], [-72.9, -5.2], [-70, -4.3], [-69.4, -1.2], [-69.9, 1.1], [-67.1, 1.2], [-65.5, 0.8], [-64.2, 1.5], [-64, 2.5], [-63.4, 2.2], [-64.6, 4.1], [-62.8, 3.7], [-60.7, 5.2], [-59.9, 4.5], [-59.5, 2.3], [-58.9, 1.3], [-56.5, 1.9], [-54.5, 2.3], [-52.9, 2.2]],
+  ac: [[-77.5, 8.7], [-79.5, 9.6], [-82, 9], [-83.6, 11], [-83.5, 15], [-88, 15], [-87.4, 13], [-85.7, 11], [-85, 9.8], [-83, 8.2], [-80.5, 7.3], [-79.9, 8.5], [-78.3, 8.3], [-77.8, 7.3]],
+  af: [[-17, 16], [-17.5, 14.7], [-16.7, 12.3], [-15, 11], [-13.7, 9.5], [-13, 8.2], [-11.5, 6.9], [-9.3, 5.2], [-7.5, 4.4], [-4, 5.2], [-2, 4.8], [1, 5.9], [4.3, 6.3], [5.5, 4.6], [7, 4.3], [8.9, 4.5], [9.7, 3.2], [9.5, 1], [9, -0.7], [10, -2.8], [11.8, -4.8], [12.3, -6.1], [13.3, -8.8], [13.8, -11], [12.5, -13.5], [11.8, -16.5], [12.5, -18.5], [14.5, -22.5], [15, -26.5], [16.5, -28.6], [17.9, -32], [18.4, -34.1], [20, -34.8], [22.5, -34], [25.7, -34], [27.9, -33], [30, -31], [31.1, -29.8], [32.6, -28], [32.9, -25.9], [35.3, -24.5], [35.5, -22], [34.9, -19.9], [36.9, -17.9], [39.5, -16.4], [40.8, -14.8], [40.5, -11], [39.3, -8], [39.3, -6.8], [38.8, -5.5], [40.1, -2.8], [41.6, -1.7], [44, 1], [46.3, 3.3], [48.2, 5.5], [49.8, 8.2], [51.2, 10.5], [51.2, 11.9], [48.9, 11.3], [44.5, 10.5], [43.2, 11.6], [43, 13], [42.5, 16], [30, 16], [20, 16], [10, 16], [0, 16], [-10, 16]],
+  mg: [[49.3, -12], [50.5, -15.5], [49.5, -18], [47.8, -22.5], [47, -25], [45, -25.5], [43.5, -23], [44.3, -20], [44, -16.5], [46.5, -15.5], [48, -13.5]],
+  au: [[114, -22], [113.5, -26], [115, -31], [115.2, -34.3], [118, -35], [123.5, -34], [129, -31.7], [131.5, -31.5], [135.5, -34.8], [138, -33], [137.7, -35.5], [140, -38], [143.5, -38.8], [146.4, -39], [150, -37.5], [151.3, -33.8], [153.3, -28], [153, -25], [149.5, -22], [146, -19], [145.5, -15], [143.5, -14], [142.5, -10.8], [141.5, -13], [141, -17.5], [139.5, -17.5], [136, -15.5], [136.8, -12.2], [132.5, -11.3], [130.8, -12.5], [129.5, -15], [127, -14], [125, -15.5], [122.2, -18], [119, -20]],
+  ng: [[131, -0.8], [135, -3.3], [138, -1.7], [141, -2.6], [145.8, -4.3], [147.8, -6], [150.5, -10.3], [147, -9.5], [144, -7.7], [141, -9.2], [138, -8.3], [138, -5.5], [133, -4], [132, -2.8]],
+  bo: [[109, 1.5], [110.5, -3], [114.5, -4], [116.5, -3], [118, 1], [117.5, 6.5], [116, 7], [113, 3.5], [111, 2]],
+  su: [[95.5, 5.5], [98, 4], [103.5, -1], [106, -3], [105.8, -5.8], [102, -4], [100, -1], [97, 2.5]],
+  nz: [[172.7, -34.5], [174.8, -36.8], [178, -38], [176.8, -40], [175, -41.5], [174.8, -39.5], [173.8, -39], [174.6, -37.5]],
+  ns: [[172.7, -40.6], [174.2, -41.8], [172.8, -43.6], [171, -44.5], [170.5, -46], [168.5, -46.6], [166.6, -45.8], [168.5, -44], [171.2, -42.3]],
+  an: [[-20, -73], [-35, -77.5], [-50, -77], [-60, -73], [-61, -65], [-57, -63.3], [-62, -64.5], [-68, -68], [-75, -72], [-100, -72], [-130, -74], [-160, -77], [180, -78], [170, -72], [160, -69], [140, -66.5], [110, -66], [80, -67], [50, -66.5], [20, -70], [0, -70]]
+};
+// desenho com Brasília no ângulo 0 (à direita do centro); para girar a Terra basta girar o grupo
+const raioLat = la => Math.tan((90 + la) * Math.PI / 360) / Math.tan(51 * Math.PI / 180); // distância ao centro, em raios do disco
+const globoSul = RE => {
+  const pt = ([lo, la]) => { const ro = RE * raioLat(la), t = -(lo + 47.9) * Math.PI / 180; return (ro * Math.cos(t)).toFixed(1) + ' ' + (-ro * Math.sin(t)).toFixed(1); };
+  const poly = (k, at) => `<path d="M${GLOBO[k].map(pt).join('L')}z" ${at}/>`;
+  return ['am', 'ac', 'af', 'mg', 'au', 'ng', 'bo', 'su', 'nz', 'ns'].map(k => poly(k, 'fill="#6FD39A"')).join('') + poly('an', 'fill="#F4F7FB"') + poly('br', 'fill="#12A150" stroke="#FFC93C" stroke-width="2.5" stroke-linejoin="round"');
+};
+const BRASILIA = raioLat(-15.8); // Brasília: onde fica o pino
+
 SCI.area({
   id: 'terra', name: 'Terra e Universo', bg: '#FFE9DA',
   icon: () => `<svg viewBox="-40 -40 80 80">${D.planet('saturno', 0, 0, 20)}</svg>`,
@@ -26,7 +52,7 @@ SCI.area({
   ex: [
     {
       id: 'ordem', t: 'Planetas em ordem', ico: () => ico(`<rect width="120" height="84" rx="10" fill="#14213D"/>${D.planet('sol', 4, 42, 22)}${D.planet('mercurio', 38, 42, 4)}${D.planet('venus', 52, 42, 6)}${D.planet('terra', 68, 42, 6)}${D.planet('marte', 82, 42, 5)}${D.planet('jupiter', 102, 42, 10)}`),
-      say: 'Coloque os planetas em ordem, do mais perto do Sol ao mais longe.', h: ['Começa por Mercúrio, o mais perto do Sol.', 'Frase para lembrar: Minha Vó Tem Muitas Joias, Só Usa No Natal (Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno).'],
+      say: 'Coloque os planetas em ordem, do mais perto do Sol ao mais longe.', h: ['Começa por Mercúrio, o mais perto do Sol.', 'Frase para lembrar: Minha Vó Tem Muitas Joias, Só Usa Novas (Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno).'],
       run: A => E.order(A, { ends: [PSVG('sol', 34) + 'Sol', '<span style="font-size:30px">❄️</span>longe'], items: ['mercurio', 'venus', 'terra', 'marte', 'jupiter', 'saturno', 'urano', 'netuno'].map(k => ({ h: pchip(k) })), no: () => 'Ainda não é a vez desse. Qual vem agora, mais perto do Sol?' }, () => A.win('O Sistema Solar está em ordem!'))
     },
     {
@@ -77,17 +103,17 @@ SCI.area({
     },
     {
       id: 'dianoite', t: 'Dia e noite', ico: () => ico(`<rect width="120" height="84" rx="10" fill="#14213D"/>${D.planet('terra', 60, 42, 28)}<path d="M60 14a28 28 0 0 1 0 56z" fill="#0B1428" opacity=".6"/>`),
-      h: ['A Terra gira e o lado virado para o Sol tem dia.', 'Meio-dia: você está bem de frente para o Sol.', 'Amanhecer: você está entrando no lado iluminado.'],
+      h: ['A Terra gira e o lado virado para o Sol tem dia.', 'Estamos olhando a Terra por baixo, do Polo Sul: o branco no meio é a Antártida. Vista assim, ela gira no sentido da seta.', 'Meio-dia: o Brasil está bem de frente para o Sol.', 'Amanhecer: seguindo a seta, o Brasil está entrando no lado iluminado.'],
       run: A => {
-        const R = [[180, 'Gire a Terra até ser MEIO-DIA no Brasil 📍.'], [0, 'Agora MEIA-NOITE!'], [90, 'Agora o AMANHECER: o Sol está nascendo.'], [270, 'E o ENTARDECER: o Sol se pondo.']];
+        // Terra vista do Polo Sul: gira no sentido horário (o da seta), então o Brasil amanhece embaixo (270°) e entardece em cima (90°)
+        const R = [[180, 'Gire a Terra até ser MEIO-DIA no Brasil 📍.'], [0, 'Agora MEIA-NOITE!'], [270, 'Agora o AMANHECER: o Sol está nascendo.'], [90, 'E o ENTARDECER: o Sol se pondo.']];
         A.rounds(4); let r = 0, a = 30, drag = false, chk = null, grab = 0, a0 = 0;
         A.st.innerHTML = `<div class="sci-split"><svg viewBox="0 0 420 400" id="sv" class="big" style="touch-action:none"></svg><div class="sci-col" style="align-items:center"><div class="sci-note">O céu no 📍:</div><svg viewBox="0 0 200 150" id="sky" style="width:240px;border-radius:20px"></svg></div></div>`;
-        const sv = q('#sv', A.st), C = [250, 200], RE = 120;
+        const sv = q('#sv', A.st), C = [240, 205], RE = 145, TERRA = globoSul(RE);
         const draw = () => { const rad = a * Math.PI / 180;
           let rays = ''; for (let i = 0; i < 7; i++) rays += `<path d="M6 ${50 + i * 50}h40" stroke="#FFC93C" stroke-width="4" stroke-linecap="round" opacity=".7"/>`;
-          const land = [[0, .55, .3], [100, .6, .25], [200, .5, .3], [290, .65, .2]].map(([d, f, s]) => { const t = (d + a) * Math.PI / 180; return `<circle cx="${C[0] + RE * f * Math.cos(t)}" cy="${C[1] - RE * f * Math.sin(t)}" r="${RE * s}" fill="#3FC07A"/>`; }).join('');
-          const mx = C[0] + RE * Math.cos(rad), my = C[1] - RE * Math.sin(rad);
-          sv.innerHTML = `${SPACE(420, 400, 6)}<text x="10" y="28" font-family="Baloo 2" font-weight="800" font-size="18" fill="#FFC93C">☀️ Sol</text>${rays}<defs><clipPath id="ec"><circle cx="${C[0]}" cy="${C[1]}" r="${RE}"/></clipPath></defs><circle cx="${C[0]}" cy="${C[1]}" r="${RE}" fill="#3E8EF7"/><g clip-path="url(#ec)">${land}</g><circle cx="${C[0]}" cy="${C[1]}" r="18" fill="#fff" opacity=".85"/><path d="M${C[0]} ${C[1] - RE}a${RE} ${RE} 0 0 1 0 ${2 * RE}z" fill="#0B1428" opacity=".62"/><path d="M${C[0] + 140} ${C[1] + 40}a150 150 0 0 1 -40 70" fill="none" stroke="#9FB3D1" stroke-width="3"/><path d="M${C[0] + 92} ${C[1] + 104}l10 8 4 -12" fill="none" stroke="#9FB3D1" stroke-width="3"/><g transform="translate(${mx} ${my})"><text y="-4" text-anchor="middle" font-size="34">📍</text></g>`;
+          const mx = C[0] + RE * BRASILIA * Math.cos(rad), my = C[1] - RE * BRASILIA * Math.sin(rad);
+          sv.innerHTML = `${SPACE(420, 400, 6)}<text x="10" y="28" font-family="Baloo 2" font-weight="800" font-size="18" fill="#FFC93C">☀️ Sol</text>${rays}<defs><clipPath id="ec"><circle cx="${C[0]}" cy="${C[1]}" r="${RE}"/></clipPath></defs><circle cx="${C[0]}" cy="${C[1]}" r="${RE}" fill="#3E8EF7"/><g clip-path="url(#ec)"><g transform="translate(${C[0]} ${C[1]}) rotate(${-a})">${TERRA}</g></g><path d="M${C[0]} ${C[1] - RE}a${RE} ${RE} 0 0 1 0 ${2 * RE}z" fill="#0B1428" opacity=".62"/><path d="M${C[0] + 155} ${C[1] + 42}A161 161 0 0 1 ${C[0] + 103} ${C[1] + 123}" fill="none" stroke="#C7D5EC" stroke-width="4" stroke-linecap="round"/><path d="M${C[0] + 115} ${C[1] + 122}L${C[0] + 103} ${C[1] + 123}L${C[0] + 106.2} ${C[1] + 111.4}" fill="none" stroke="#C7D5EC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(${mx} ${my})"><text y="-2" text-anchor="middle" font-size="24">📍</text><text y="-28" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#fff" stroke="#14213D" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Brasil</text></g>`;
           const alt = Math.cos((a - 180) * Math.PI / 180); // 1 meio-dia, -1 meia-noite
           const sky = alt > .15 ? '#8EC8FF' : alt > -.15 ? '#FF9E6B' : '#14213D';
           const sunY = 130 - alt * 100, side = Math.sin((a - 180) * Math.PI / 180);

@@ -13,26 +13,46 @@ function sudokuSol(n, bh, bw) {
   const cols = [].concat(...shuffle(range(n / bw)).map(b => shuffle(range(bw)).map(i => b * bw + i)));
   return rows.map(r => cols.map(c => g[r][c]));
 }
+// conta as soluções (para em 2): os buracos só são abertos se a solução continuar única
+function sudokuCount(g, n, bh, bw) {
+  let cnt = 0;
+  const ok = (r, c, v) => { for (let k = 0; k < n; k++) if (g[r][k] === v || g[k][c] === v) return false; const r0 = r - r % bh, c0 = c - c % bw; for (let i = 0; i < bh; i++) for (let j = 0; j < bw; j++) if (g[r0 + i][c0 + j] === v) return false; return true; };
+  const rec = () => { if (cnt > 1) return; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (g[r][c] == null) { for (let v = 0; v < n && cnt < 2; v++) if (ok(r, c, v)) { g[r][c] = v; rec(); g[r][c] = null; } return; } cnt++; };
+  rec(); return cnt;
+}
+function sudokuHoles(sol, n, bh, bw, holes) {
+  const g = sol.map(x => x.slice()); let k = 0;
+  for (const i of shuffle(range(n * n))) { if (k >= holes) break; const r = Math.floor(i / n), c = i % n, v = g[r][c]; g[r][c] = null; if (sudokuCount(g, n, bh, bw) === 1) k++; else g[r][c] = v; }
+  return g;
+}
 const SUD_SYM = n => n === 4 ? range(4).map(i => `<svg viewBox="0 0 40 40">${shape([0, 2, 1, 3][i], 20, 20, 15, COR[i])}</svg>`) : range(n).map(i => String(i + 1));
 
 /* ---------- grade lógica ---------- */
-const KIDS = [['👧🏽', 'Ana'], ['👦🏻', 'Leo'], ['👧🏼', 'Bia'], ['👦🏾', 'Davi']];
-const PETS = ['🐶', '🐱', '🐰', '🐢'];
-function logicClues(n) {
-  const sol = shuffle(range(n)), perms = [];
+const KIDS = [['👧🏽', 'Ana'], ['👦🏻', 'Leo'], ['👧🏼', 'Bia'], ['👦🏾', 'Davi'], ['🧒🏽', 'Rafa']];
+const PETS = ['🐶', '🐱', '🐰', '🐢', '🦜'];
+// pistas: ['x', criança, bicho] não tem; ['v', criança, bicho] tem; ['ko', criança, [bicho, bicho]] tem um dos dois;
+// ['po', bicho, [criança, criança]] o bicho é de uma das duas. nível 0: só ✖ e um ✔; 1: mistura com "ou"; 2: quase só "ou"
+const clueFits = (p, [t, a, b]) => t === 'x' ? p[a] !== b : t === 'v' ? p[a] === b : t === 'ko' ? b.includes(p[a]) : b.some(k => p[k] === a);
+function logicClues(n, lv = 0) {
+  const perms = [];
   const perm = (a, k) => { if (k === n) return perms.push(a.slice()); for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; perm(a, k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
   perm(range(n), 0);
-  const fits = (p, cl) => cl.every(([k, v, yes]) => (p[k] === v) === yes);
-  const count = cl => perms.filter(p => fits(p, cl)).length;
-  let pool = [];
-  range(n).forEach(k => range(n).forEach(v => { if (sol[k] !== v) pool.push([k, v, false]); }));
-  pool = shuffle(pool);
-  if (n > 3) { const k = rnd(0, n - 1); pool.unshift([k, sol[k], true]); }
-  const cl = [];
-  for (const c of pool) { if (count(cl) === 1) break; cl.push(c); }
-  for (let i = cl.length - 1; i >= 0; i--) { const t = cl.slice(0, i).concat(cl.slice(i + 1)); if (count(t) === 1) cl.splice(i, 1); }
-  return { sol, cl: shuffle(cl) };
+  const count = cl => perms.filter(p => cl.every(c => clueFits(p, c))).length;
+  for (let t = 0; ; t++) {
+    const sol = shuffle(range(n)), neg = [], ou = [];
+    range(n).forEach(k => range(n).forEach(j => { if (sol[k] !== j) { neg.push(['x', k, j]); ou.push(['ko', k, shuffle([sol[k], j])]); } if (k !== j) ou.push(['po', sol[k], shuffle([k, j])]); }));
+    let pool;
+    if (lv === 0) { pool = shuffle(neg); if (n > 3) { const k = rnd(0, n - 1); pool.unshift(['v', k, sol[k]]); } }
+    else pool = lv === 1 ? shuffle(ou.concat(neg)) : shuffle(ou).concat(shuffle(neg));
+    const cl = [];
+    for (const c of pool) { if (count(cl) === 1) break; cl.push(c); }
+    for (let i = cl.length - 1; i >= 0; i--) { const r = cl.slice(0, i).concat(cl.slice(i + 1)); if (count(r) === 1) cl.splice(i, 1); }
+    const nou = cl.filter(c => c[0] === 'ko' || c[0] === 'po').length;
+    // com "ou": pelo menos 3 pistas desse tipo e uma lista que caiba na tela
+    if (lv === 0 || t > 60 || (nou >= 3 && cl.length <= (n > 4 ? 8 : 7))) return { sol, cl: shuffle(cl) };
+  }
 }
+DES.logicClues = logicClues; DES.clueFits = clueFits; // usado nos testes
 
 /* ---------- matriz de figuras ---------- */
 const fig = (f, s = 60) => {
@@ -68,13 +88,21 @@ function balRound(n, askLight) {
 const peg = c => `<span class="dz-peg ${c == null ? 'empty' : ''}" style="${c == null ? '' : 'background:' + COR[c]}"></span>`;
 
 /* ---------- nonograma ---------- */
+// desenhos com solução única, que saem só com as pistas (conferidos por um solucionador)
 const NONO = [
-  ['.#.#.', '#####', '#####', '.###.', '..#..'],
-  ['..#..', '.###.', '#####', '.#.#.', '.###.'],
-  ['..#..', '.###.', '#.#.#', '..#..', '..#..'],
-  ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
-  ['######', '#.##.#', '######', '##..##', '######', '.#..#.'],
-  ['..##..', '.####.', '######', '..##..', '.#..#.', '#....#']
+  [ // 5×5 fáceis
+    ['.#.#.', '#####', '#####', '.###.', '..#..'], ['..#..', '.###.', '#####', '.#.#.', '.###.'], ['..#..', '..#..', '#####', '..#..', '..#..'], ['#....', '##...', '###..', '####.', '#####'],
+    ['..#..', '.###.', '#####', '.###.', '..#..'], ['..#..', '.###.', '#####', '..#..', '.###.'], ['.###.', '#####', '#####', '..#..', '..#..'], ['..#..', '.###.', '.###.', '#####', '#.#.#'], ['.#..#', '###.#', '#####', '###.#', '.#..#']
+  ],
+  [ // 5×5 que pedem mais atenção
+    ['..#..', '.###.', '#.#.#', '..#..', '..#..'], ['..#..', '..##.', '..#..', '#####', '.###.'], ['###..', '###..', '#....', '#....', '#....'], ['..##.', '.##..', '####.', '..##.', '.##..'],
+    ['#####', '..#..', '..#..', '..#..', '.###.'], ['.##..', '#..#.', '.##..', '..#..', '..##.'], ['#...#', '#####', '#.#.#', '#####', '.#.#.'], ['.##..', '###..', '.####', '.####', '..##.'], ['.###.', '#####', '..#..', '..#..', '.##..']
+  ],
+  [ // 6×6
+    ['######', '#.##.#', '######', '##..##', '######', '.#..#.'], ['..##..', '.####.', '.####.', '.####.', '######', '#.##.#'], ['..##..', '.####.', '######', '######', '..##..', '..##..'], ['..##..', '.####.', '######', '#.##.#', '#.##.#', '######'],
+    ['.##..#', '####.#', '######', '######', '####.#', '.##..#'], ['.####.', '######', '######', '..##..', '..##..', '.####.'], ['#....#', '##..##', '######', '#.##.#', '######', '.####.'], ['..#...', '..##..', '..###.', '..#...', '######', '.####.'],
+    ['#.##.#', '######', '######', '##..##', '##..##', '##..##'], ['.###..', '#...#.', '.###..', '..#...', '..##..', '..###.'], ['..##..', '######', '.####.', '.####.', '##..##', '#....#'], ['.####.', '######', '######', '.####.', '..##..', '..##..'], ['..##..', '######', '#....#', '#.##.#', '#....#', '######']
+  ]
 ];
 const runs = a => { const r = []; let k = 0; a.forEach(v => { if (v) k++; else if (k) { r.push(k); k = 0; } }); if (k) r.push(k); return r.length ? r : [0]; };
 
@@ -95,18 +123,18 @@ SCI.area({
       id: 'sudoku', t: 'Sudoku de formas', ico: () => ico(range(16).map(i => { const r = Math.floor(i / 4), c = i % 4, v = (r * 2 + Math.floor(r / 2) + c) % 4; return `<rect x="${32 + c * 14}" y="${12 + r * 14}" width="13" height="13" fill="#fff" stroke="#C9D3E3"/>${i % 3 ? shape([0, 2, 1, 3][v], 38.5 + c * 14, 18.5 + r * 14, 4.5, COR[v], 'none') : ''}`; }).join('')),
       h: ['Cada linha, cada coluna e cada quadrado grosso têm todas as peças, sem repetir.', 'Procure a linha (ou coluna) em que só falta uma peça.', 'Use o teclado: números 1 a 6 escolhem a peça.'],
       run: A => {
-        const R = [[4, 2, 2, 6], [4, 2, 2, 10], [6, 2, 3, 16]];
-        A.rounds(R.length); let r = 0;
+        const R = [[4, 2, 2, 6], [4, 2, 2, 10], [6, 2, 3, 20]];
+        A.rounds(R.length); let r = 0, cur = 0, pal = [];
+        A.on(document, 'keydown', e => { const k = +e.key; if (k >= 1 && k <= pal.length) pal[k - 1].click(); });
         const play = () => {
           const [n, bh, bw, holes] = R[r], sol = sudokuSol(n, bh, bw), sym = SUD_SYM(n);
-          const g = sol.map(x => x.slice()), fix = sol.map(x => x.map(() => true));
-          shuffle(range(n * n)).slice(0, holes).forEach(i => { g[Math.floor(i / n)][i % n] = null; fix[Math.floor(i / n)][i % n] = false; });
-          let cur = 0;
+          const g = sudokuHoles(sol, n, bh, bw, holes), fix = g.map(x => x.map(v => v != null));
+          cur = 0;
           A.say(n === 4 ? 'Complete: cada <b>linha</b>, <b>coluna</b> e <b>quadrado</b> com as 4 formas!' : 'Agora com números de 1 a 6!');
           A.st.innerHTML = `<div class="dz-wrap"><div class="dz-grid" style="--n:${n};--s:${n === 4 ? 70 : 56}px"></div><div class="dz-pal"></div></div>`;
           const G = q('.dz-grid', A.st), P = q('.dz-pal', A.st);
           range(n).forEach(i => { const b = el(`<button>${sym[i]}</button>`); b.onclick = () => { cur = i; qa('button', P).forEach((x, j) => x.classList.toggle('on', j === i)); sfx('click'); }; P.appendChild(b); });
-          P.firstChild.classList.add('on');
+          P.firstChild.classList.add('on'); pal = qa('button', P);
           const conflicts = () => { const bad = new Set(); range(n).forEach(a => range(n).forEach(b => { const v = g[a][b]; if (v == null) return; range(n).forEach(k => { if (k !== b && g[a][k] === v) bad.add(a * n + b); if (k !== a && g[k][b] === v) bad.add(a * n + b); }); const r0 = a - a % bh, c0 = b - b % bw; range(bh).forEach(i => range(bw).forEach(j => { const rr = r0 + i, cc = c0 + j; if ((rr !== a || cc !== b) && g[rr][cc] === v) bad.add(a * n + b); })); })); return bad; };
           const draw = () => { const bad = conflicts(); G.innerHTML = ''; range(n * n).forEach(i => { const a = Math.floor(i / n), b = i % n; const c = el(`<button class="c ${fix[a][b] ? 'fix' : ''} ${bad.has(i) && !fix[a][b] ? 'bad' : ''} ${b % bw === bw - 1 && b < n - 1 ? 'bR' : ''} ${a % bh === bh - 1 && a < n - 1 ? 'bB' : ''}">${g[a][b] == null ? '' : sym[g[a][b]]}</button>`); if (!fix[a][b]) c.onclick = () => put(a, b); G.appendChild(c); }); };
           const put = (a, b) => {
@@ -116,7 +144,6 @@ SCI.area({
             if (g[a][b] != null && bad.has(a * n + b)) { A.bad('Repetiu! Olhe a linha, a coluna e o quadrado.'); return; }
             if (g.every(x => x.every(v => v != null)) && !bad.size) A.step('Resolvido! 🎉', () => { r++; play(); });
           };
-          A.on(document, 'keydown', e => { const k = +e.key; if (k >= 1 && k <= n) qa('button', P)[k - 1].click(); });
           draw();
         };
         play();
@@ -124,15 +151,17 @@ SCI.area({
     },
     {
       id: 'quemtem', t: 'Quem tem qual bicho?', ico: () => emo('🕵️', 54),
-      h: ['✖ quer dizer "não tem". ✔ quer dizer "tem".', 'Marque ✖ na grade para cada pista. Clique de novo para ✔.', 'Se numa linha só sobrou um lugar sem ✖, ali é ✔!'],
+      h: ['✖ quer dizer "não tem". ✔ quer dizer "tem".', 'Marque ✖ na grade para cada pista. Clique de novo para ✔.', '"ou" quer dizer que é um dos dois. Então todos os outros levam ✖!', 'Cada bicho tem um dono só: achou um ✔, o resto da linha e da coluna é ✖.', 'Se numa linha ou coluna só sobrou um lugar sem ✖, ali é ✔!'],
       run: A => {
-        const N = [3, 4, 4]; A.rounds(N.length); let r = 0;
+        const N = [[4, 0], [4, 1], [5, 2]]; A.rounds(N.length); let r = 0;
         const play = () => {
-          const n = N[r], { sol, cl } = logicClues(n), kids = KIDS.slice(0, n), pets = PETS.slice(0, n);
+          const [n, lv] = N[r], { sol, cl } = logicClues(n, lv), kids = KIDS.slice(0, n), pets = PETS.slice(0, n);
+          const kid = k => `${kids[k][0]}<b>${kids[k][1]}</b>`, OU = '<em>ou</em>';
+          const clue = ([t, a, b]) => t === 'ko' ? `${kid(a)}<i class="v">✔</i>${pets[b[0]]}${OU}${pets[b[1]]}` : t === 'po' ? `${pets[a]}<i class="v">✔</i>${kid(b[0])}${OU}${kid(b[1])}` : `${kid(a)}<i class="${t}">${t === 'v' ? '✔' : '✖'}</i>${pets[b]}`;
           const m = kids.map(() => pets.map(() => 0));
-          A.say('Leia as pistas e descubra o bicho de cada criança! 🕵️');
-          A.st.innerHTML = `<div class="sci-split"><div class="dz-clues">${cl.map(([k, v, y]) => `<div class="dz-clue">${kids[k][0]}<b>${kids[k][1]}</b><i class="${y ? 'v' : 'x'}">${y ? '✔' : '✖'}</i>${pets[v]}</div>`).join('')}</div>
-            <div class="dz-wrap"><table class="dz-logic"><tr><th></th>${pets.map(p => `<th>${p}</th>`).join('')}</tr>${kids.map((k, i) => `<tr><th>${k[0]}<small>${k[1]}</small></th>${pets.map((_, j) => `<td><button data-k="${i}" data-p="${j}"></button></td>`).join('')}</tr>`).join('')}</table>${btn('Pronto!', 'primary')}</div></div>`;
+          A.say(['Leia as pistas e descubra o bicho de cada criança! 🕵️', 'Agora tem pistas com "ou": é um dos dois!', 'Cinco crianças! Junte as pistas com calma.'][r]);
+          A.st.innerHTML = `<div class="sci-split dz-q"><div class="dz-clues">${cl.map(c => `<div class="dz-clue">${clue(c)}</div>`).join('')}</div>
+            <div class="dz-wrap"><table class="dz-logic${n > 4 ? ' n5' : ''}"><tr><th></th>${pets.map(p => `<th>${p}</th>`).join('')}</tr>${kids.map((k, i) => `<tr><th>${k[0]}<small>${k[1]}</small></th>${pets.map((_, j) => `<td><button data-k="${i}" data-p="${j}"></button></td>`).join('')}</tr>`).join('')}</table>${btn('Pronto!', 'primary')}</div></div>`;
           qa('.dz-logic button', A.st).forEach(b => b.onclick = () => { const i = +b.dataset.k, j = +b.dataset.p; m[i][j] = (m[i][j] + 1) % 3; b.className = ['', 'x', 'v'][m[i][j]]; b.textContent = ['', '✖', '✔'][m[i][j]]; sfx('click'); });
           q('.dz-btn', A.st).onclick = () => {
             const full = m.every(row => row.filter(v => v === 2).length === 1);
@@ -182,10 +211,10 @@ SCI.area({
       }
     },
     {
-      id: 'nonograma', t: 'Desenho escondido', ico: () => ico(NONO[0].map((row, r) => [...row].map((v, c) => `<rect x="${38 + c * 9}" y="${18 + r * 9}" width="8" height="8" fill="${v === '#' ? '#1E2944' : '#fff'}" stroke="#C9D3E3"/>`).join('')).join('') + `<text x="20" y="30" font-family="Baloo 2" font-weight="800" font-size="10">1 1</text>`),
+      id: 'nonograma', t: 'Desenho escondido', ico: () => ico(NONO[0][0].map((row, r) => [...row].map((v, c) => `<rect x="${38 + c * 9}" y="${18 + r * 9}" width="8" height="8" fill="${v === '#' ? '#1E2944' : '#fff'}" stroke="#C9D3E3"/>`).join('')).join('') + `<text x="20" y="30" font-family="Baloo 2" font-weight="800" font-size="10">1 1</text>`),
       h: ['Os números dizem quantos quadrados pintados em seguida há na linha (ou coluna).', '"5" numa linha de 5: pinte tudo!', 'Clique duas vezes para marcar ✖ onde não pode pintar.'],
       run: A => {
-        const pics = [rpick(NONO.slice(0, 2)), rpick(NONO.slice(2, 4)), rpick(NONO.slice(4))]; A.rounds(pics.length); let r = 0;
+        const pics = NONO.map(rpick); A.rounds(pics.length); let r = 0;
         const play = () => {
           const P = pics[r], n = P.length, sol = P.map(s => [...s].map(ch => ch === '#'));
           const rc = sol.map(runs), cc = range(n).map(c => runs(sol.map(x => x[c])));
@@ -216,7 +245,7 @@ SCI.area({
       id: 'magico', t: 'Quadrado mágico', ico: () => ico([[2, 7, 6], [9, 5, 1], [4, 3, 8]].map((row, r) => row.map((v, c) => `<rect x="${33 + c * 18}" y="${12 + r * 18}" width="18" height="18" fill="#FFF6D8" stroke="#E0A400" stroke-width="1.5"/><text x="${42 + c * 18}" y="${26 + r * 18}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13">${v}</text>`).join('')).join('')),
       h: ['Cada linha, coluna e diagonal precisa somar 15.', 'O 5 fica no meio.', 'Os números pares (2, 4, 6, 8) ficam nos cantos.'],
       run: A => {
-        const K = [4, 2]; A.rounds(K.length); let r = 0;
+        const K = [4, 2]; A.rounds(K.length); let r = 0, key = () => { };
         const play = () => {
           const sol = magicSol(), fix = range(9).map(() => false);
           fix[4] = true; shuffle([0, 1, 2, 3, 5, 6, 7, 8]).slice(0, K[r] - 1).forEach(i => fix[i] = true);
@@ -236,9 +265,10 @@ SCI.area({
             if (g.some(v => v == null)) return;
             check(A, lines.every(L => L.reduce((a, i) => a + g[i], 0) === 15), 'Mágico! Tudo soma 15. ✨', 'Alguma soma não deu 15. Troque números de lugar!', () => { r++; play(); });
           };
-          A.on(document, 'keydown', e => { const k = +e.key; if (k >= 1 && k <= 9 && !g.includes(k)) { cur = k; draw(); } });
+          key = k => { if (!g.includes(k)) { cur = k; draw(); } };
           draw();
         };
+        A.on(document, 'keydown', e => { const k = +e.key; if (k >= 1 && k <= 9 && !A.busy) key(k); });
         play();
       }
     }

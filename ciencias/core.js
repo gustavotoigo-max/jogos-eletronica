@@ -131,7 +131,7 @@ function start() {
     dots() { const d = q('#sciDots', sec); if (d) d.innerHTML = A.nr > 1 ? Array.from({ length: A.nr }, (_, i) => `<i class="${i < A.round ? 'on' : ''}"></i>`).join('') : ''; },
     good(t) { if (!A.alive) return false; A.round++; A.dots(); sfx('flip'); tone(880, .12, 'triangle', .12, .05); if (t) A.say(t, 'wow'); if (A.round >= A.nr) { A.later(() => A.win(), 900); return false; } return true; },
     step(t, next, ms = 1400) { if (A.busy || !A.alive) return false; const more = A.good(t); if (more) { A.busy = true; A.later(() => { A.busy = false; next(); }, ms); } return more; },
-    bad(t) { if (!A.alive) return; A.mistakes++; sfx('bad'); if (t) A.say(t, 'oops'); stage.classList.remove('wig'); void stage.offsetWidth; stage.classList.add('wig'); },
+    bad(t) { if (!A.alive) return; if (!(A.nr && A.round >= A.nr)) A.mistakes++; sfx('bad'); if (t) A.say(t, 'oops'); stage.classList.remove('wig'); void stage.offsetWidth; stage.classList.add('wig'); },
     hint() { let t = A.hintFn ? A.hintFn() : null; const hs = e.h || []; if (!t && hs.length) { t = hs[Math.min(A.hi, hs.length - 1)]; A.hi++; } if (!t) t = 'Você consegue! Tente e veja o que acontece.'; A.hints++; sfx('click'); A.say('💡 ' + t, 'wow'); },
     win(msg) {
       if (!A.alive || A.won) return; A.won = true;

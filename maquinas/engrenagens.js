@@ -65,14 +65,14 @@ SCI.area({
     },
     {
       id: 'dupla', t: 'Engrenagem dupla', ico: () => ico(`${g(3, .25, 50, 42)}${g(1, .25, 50, 42, 18)}${g(3, .25, 50 + 40, 42 - 0, 6)}`),
-      say: 'Essa pedra é pesadíssima! Use duas engrenagens no mesmo eixo para levantar.',
-      h: ['Duas peças no mesmo furo giram juntas: uma fica atrás e a outra na frente.', 'No furo de baixo, ao lado do motor: primeiro a grande, depois a pequena.', 'A grande pega no motor; a pequena da frente pega na grande do guincho. Força × 3 × 3 = 9!'],
+      say: 'Essa pedra é pesadíssima! No furo que brilha cabem duas engrenagens juntas. Quais?',
+      h: ['Duas peças no mesmo furo giram juntas: uma fica atrás e a outra na frente.', 'No furo que brilha: a grande e a pequena, as duas juntas.', 'A grande pega no motor; a pequena da frente pega na grande do guincho. Força × 3 × 3 = 9!'],
       run: A => MAQ.board(A, {
         W: 800, H: 480, scene: sky(800, 480, 460) + mast(600, 70, 460) + goalLine(510, 680, 170),
         grid: { x0: 60, y0: 50, cols: 7, rows: 9 },
         motor: { i: 1, j: 7, piece: G1, dir: -1 },
         devs: [drum({ i: 5, j: 3, piece: { t: 'g', r: 3, layer: 1 }, sheave: { x: 600, y: 70, r: 16 }, L0: 460 - 44 - 70, Lmin: 20, w: 5.5, gain: 4, kg: '800 kg', loadSVG: crate(800), wind: -1 })],
-        tray: { g1: 1, g2: 1, g3: 1 },
+        tray: { g1: 1, g2: 1, g3: 1 }, mark: [{ i: 5, j: 7 }], // o furo onde as duas se juntam fica em destaque
         check: S => S.dev('carga').L <= 100, hold: .3, ok: 'Que força! Duas reduções seguidas multiplicam a força do motor.'
       })
     },

@@ -43,6 +43,13 @@
 .dz-clue b{font-family:var(--f-display);font-size:16px}
 .dz-clue i{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:26px}
 .dz-clue i.x{color:var(--bad)}.dz-clue i.v{color:var(--good)}
+.dz-clue em{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--ink2)}
+/* grade lógica: a tabela fica do tamanho dela e as pistas ocupam o resto; com 5 crianças as casas encolhem */
+.sci-split.dz-q{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:760px){.sci-split.dz-q{grid-template-columns:minmax(0,1fr)}}
+.dz-clue{flex-wrap:wrap}
+.dz-logic.n5 td button{width:54px;height:50px;font-size:24px}
+.dz-logic.n5 th{font-size:30px}
 
 /* código secreto */
 .dz-peg{width:46px;height:46px;border-radius:50%;border:3px solid #1E2944;display:inline-block;box-shadow:inset -4px -5px 0 rgba(0,0,0,.15)}
@@ -124,3 +131,101 @@
 .dz-sticks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:130px;align-items:flex-end}
 .dz-sticks i{width:14px;height:120px;border-radius:7px;background:linear-gradient(#E5484D 0 16%,#F5C07A 16%);border:2px solid #8C5A2B;transition:opacity .4s,transform .4s}
 .dz-sticks i.gone{opacity:0;transform:translateY(-40px) rotate(30deg)}
+
+/* ---------- mais desafios (mais.js) ---------- */
+.dz-hint{animation:dzHint .6s 5}
+@keyframes dzHint{50%{opacity:.15}}
+
+/* apague as luzes */
+.dz-lights{display:grid;grid-template-columns:repeat(var(--n),76px);gap:10px;background:#1E2944;padding:16px;border-radius:24px}
+.dz-lights .l{width:76px;height:76px;border-radius:50%;border:3px solid #0E1630;background:#2E3B5E;font-size:34px;padding:0;cursor:pointer;filter:grayscale(1) brightness(.7);transition:background .25s,box-shadow .25s,filter .25s,transform .12s}
+.dz-lights .l.on{background:radial-gradient(circle at 50% 40%,#FFF6C9,#FFC93C 70%);box-shadow:0 0 22px 6px rgba(255,201,60,.65);filter:none}
+.dz-lights .l:active{transform:scale(.9)}
+
+/* moeda falsa */
+.dz-coin{width:50px;height:50px;border-radius:50%;border:3px solid #9A6B00;background:radial-gradient(circle at 35% 30%,#FFF2B0,#FFC93C 60%,#E0A400);font-family:var(--f-display);font-weight:800;font-size:22px;color:#6B4A00;padding:0;cursor:pointer;box-shadow:0 3px 0 #9A6B00;flex:none}
+.dz-coin.sm{width:42px;height:42px;font-size:18px;background:#fff;border:2px solid var(--line);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.dz-scale{width:100%;max-width:600px}
+.dz-scale svg{width:100%;height:auto;display:block}
+.dz-scale .beam{transform-box:view-box;transform-origin:300px 30px;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.dz-scale .pans{display:flex;justify-content:space-between;margin-top:-8px}
+.dz-scale .pan{width:42%;min-height:74px;border-bottom:8px solid #8C98AD;border-radius:0 0 44px 44px;background:rgba(227,241,255,.7);display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;justify-content:center;padding:8px 6px 10px;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.dz-table{min-height:70px;min-width:260px;background:#F5E7CF;border-radius:16px;padding:8px 14px;border-bottom:5px solid #D9BF8F}
+.dz-hist .r{font-weight:700;font-size:15px}
+
+/* contas no quadrado */
+.dz-ken{display:grid;grid-template-columns:repeat(var(--n),76px);border:4px solid var(--ink);border-radius:14px;overflow:hidden}
+.dz-ken .c{width:76px;height:76px;border-style:solid;position:relative;font-family:var(--f-display);font-weight:800;font-size:34px;color:var(--ink);padding:8px 0 0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dz-ken .c small{position:absolute;left:6px;top:2px;font-size:15px;color:var(--ink2)}
+.dz-ken .c.bad{box-shadow:inset 0 0 0 4px var(--bad)}
+
+/* portas lógicas */
+.dz-circ{width:100%}
+.dz-circ svg{width:100%;height:auto;display:block}
+.dz-circ .wire{fill:none;stroke:#B9C6D8;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.dz-circ .wire.on{stroke:#F5A300;stroke-dasharray:12 7;animation:dzFlow .5s linear infinite}
+@keyframes dzFlow{to{stroke-dashoffset:-19}}
+.dz-circ .sw{cursor:pointer}
+.dz-circ .sw rect{fill:#DDE4EE;stroke:#1E2944;stroke-width:3;transition:fill .2s}
+.dz-circ .sw circle{fill:#fff;stroke:#1E2944;stroke-width:3;transition:transform .2s}
+.dz-circ .sw.on rect{fill:#FFC93C}
+.dz-circ .sw.on circle{transform:translateX(28px)}
+.dz-circ .lamp .glow{opacity:0;transition:opacity .3s}
+.dz-circ .lamp.lit .glow{opacity:.6}
+.dz-circ .lamp .bulb{fill:#EEF2F8;transition:fill .3s}
+.dz-circ .lamp.lit .bulb{fill:#FFD84D}
+
+/* máquina de ordenar */
+.dz-net{width:100%}
+.dz-net svg{width:100%;height:auto;display:block}
+.dz-net .slot{cursor:pointer}
+.dz-net .slot .off{stroke:#B9C6D8;stroke-width:4;stroke-dasharray:5 7;stroke-linecap:round;fill:none}
+.dz-net .slot .bar{stroke:#1E2944;stroke-width:7;stroke-linecap:round;fill:#1E2944;opacity:0;transition:opacity .2s}
+.dz-net .slot .dot{stroke-width:0}
+.dz-net .slot.on .bar{opacity:1}
+.dz-net .slot.on .off{opacity:0}
+.dz-net .slot.cmp .bar{stroke:#F5A300;fill:#F5A300}
+.dz-net .ball{transition:transform .42s ease-in-out;pointer-events:none}
+.dz-net .ball text{paint-order:stroke;stroke:#1E2944;stroke-width:3px}
+
+/* esconde-esconde */
+.dz-doors{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:5px;width:100%;max-width:calc(var(--c)*54px)}
+.dz-doors button{height:44px;border-radius:12px 12px 4px 4px;border:2px solid #8C5A2B;background:#F5C07A;font-family:var(--f-display);font-weight:800;font-size:17px;color:#5B3A12;padding:0;cursor:pointer;transition:opacity .4s,transform .4s,background .3s}
+.dz-doors button.out{opacity:.16;transform:scale(.78);pointer-events:none}
+.dz-doors button.hit{background:#E6F8EE;border-color:var(--good);font-size:24px}
+.dz-tries{display:flex;gap:5px}
+.dz-tries i{width:18px;height:18px;border-radius:50%;background:var(--volt);border:2px solid var(--ink);transition:opacity .3s,background .3s}
+.dz-tries i.off{background:#fff;opacity:.35}
+
+/* mapa colorido */
+.dz-map{width:100%;max-width:var(--w,460px)}
+.dz-map svg{width:100%;height:auto;display:block}
+.dz-map .cell{cursor:pointer;transition:fill .3s}
+.dz-map .wv{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.75;animation:dzWave 2.4s linear infinite}
+@keyframes dzWave{to{transform:translateX(32px)}}
+
+/* um traço só */
+.dz-trace{width:100%;max-width:var(--w,460px)}
+.dz-trace svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.dz-trace .e{stroke:#C9D3E3;stroke-width:10;stroke-linecap:round}
+.dz-trace .d{stroke:#8E6CEF;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .35s ease-out}
+.dz-trace .n{fill:#fff;stroke:#1E2944;stroke-width:4;transition:fill .2s}
+.dz-trace .n.cur{fill:#FFC93C}
+.dz-trace .hitn{fill:transparent;cursor:pointer}
+
+/* jarras de água */
+.dz-jugs{display:flex;align-items:flex-end;justify-content:center;gap:22px}
+.dz-jug{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dz-jug .glass{width:116px;height:calc(var(--cap)*26px);border:5px solid #8E9BB0;border-top:0;border-radius:0 0 22px 22px;position:relative;overflow:hidden;background:rgba(227,241,255,.55)}
+.dz-jug .w{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#7DBBFF,#3E8EF7);transition:height .6s ease-in-out}
+.dz-jug .amt{font-family:var(--f-display);font-weight:800;font-size:28px;transition:color .3s}
+.dz-jug .cap{font-weight:800;color:var(--ink2);font-size:14px}
+.dz-jug .dz-btn{width:100%;font-size:15px;padding:0 10px}
+
+/* rainhas em paz */
+.dz-queens{display:grid;grid-template-columns:repeat(var(--n),var(--s,64px));border:4px solid var(--ink);border-radius:14px;overflow:hidden}
+.dz-queens .c{width:var(--s,64px);height:var(--s,64px);border:0;border-radius:0;padding:0;font-size:calc(var(--s,64px)*.66);line-height:1;background:#FFF4D1;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dz-queens .c.d{background:#F5D9A6}
+.dz-queens .c.att{background-image:repeating-linear-gradient(45deg,rgba(229,72,77,.32) 0 5px,transparent 5px 13px)}
+.dz-queens .c.fix{color:var(--grape)}
+.dz-queens .c span{display:block;animation:pop .25s}
