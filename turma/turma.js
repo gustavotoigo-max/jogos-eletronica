@@ -3,6 +3,7 @@
    Módulo separado do index.html. Usa os globais do jogo (L, C, store, show, simulate, mini, ...) e
    reembrulha show/startLab/startMission/judge com wrappers finos. */
 import { connect } from './db.js';
+import { ligarVideoCurto, tocarVideoCurto } from './curto.js';
 
 /* ------------------------------------------------------------------ */
 /* utilidades                                                          */
@@ -272,6 +273,7 @@ async function onUser(u) {
   w.querySelector('span').textContent = u && u.role !== 'none' ? (u.name || 'Conta').split(' ')[0] : 'Entrar';
   w.classList.toggle('in', !!u && u.role !== 'none');
   if (u && u.role === 'none') { T.err = u.error || 'Esta conta não é de aluno nem de professor.'; }
+  ligarVideoCurto(u && u.shortVideo);
   if (u && u.role === 'student') await progressLogin(u); else progressLogout();
   if (u && u.role !== 'none') await refresh();
   if (cur === 'turma' && u && u.role !== 'none') { if (u.role === 'teacher') openProf(); else show('home'); }
@@ -285,6 +287,9 @@ async function refresh() {
     if (T.user.role === 'teacher') {
       [T.students, T.exercises, T.subs, T.progress] = await Promise.all([T.api.listStudents(), T.api.listExercises(), T.api.listSubmissions(), T.api.listProgress()]);
     } else [T.exercises, T.subs] = await Promise.all([T.api.listExercises(), T.api.listSubmissions()]);
+    T.user.shortVideo = await T.api.loadShortVideo(); ligarVideoCurto(T.user.shortVideo);
+    // aluno que ficou com a opção diferente (gravação que falhou no meio, cadastro em outra aba)
+    if (T.user.role === 'teacher' && T.students.some(s => !!s.shortVideo !== T.user.shortVideo)) await T.api.saveShortVideo(T.user.shortVideo, T.students);
     T.exercises.sort((a, b) => (b.created || 0) - (a.created || 0));
   } catch (e) { console.warn(e); toastTop(e.message); }
 }
@@ -353,11 +358,11 @@ function renderProf() {
   if (profView === 'form') return renderForm();
   if (profView === 'ex') return renderExDetail();
   s.innerHTML = `${demoNote()}<div class="listhead tu-profhead"><h2>Área do professor</h2><span class="tu-grow"></span><button class="ibtn" id="tuRefP" aria-label="Atualizar">${ICO.reset}</button></div>
-    <div class="seg tu-tabs"><button data-t="tasks" class="${profTab === 'tasks' ? 'on' : ''}">Tarefas (${T.exercises.length})</button><button data-t="students" class="${profTab === 'students' ? 'on' : ''}">Alunos (${T.students.length})</button><button data-t="board" class="${profTab === 'board' ? 'on' : ''}">Andamento</button></div>
+    <div class="seg tu-tabs"><button data-t="tasks" class="${profTab === 'tasks' ? 'on' : ''}">Tarefas (${T.exercises.length})</button><button data-t="students" class="${profTab === 'students' ? 'on' : ''}">Alunos (${T.students.length})</button><button data-t="board" class="${profTab === 'board' ? 'on' : ''}">Andamento</button><button data-t="opts" class="${profTab === 'opts' ? 'on' : ''}">Opções</button></div>
     <div id="tuTab"></div>`;
   s.querySelectorAll('.tu-tabs button').forEach(b => b.onclick = () => { profTab = b.dataset.t; renderProf(); });
   $('#tuRefP').onclick = async () => { await refresh(); renderProf(); };
-  if (profTab === 'students') renderStudents(); else if (profTab === 'board') renderBoard(); else renderTasks();
+  if (profTab === 'students') renderStudents(); else if (profTab === 'board') renderBoard(); else if (profTab === 'opts') renderOpts(); else renderTasks();
 }
 const targets = ex => ex.toAll ? T.students : T.students.filter(s => (ex.to || []).includes(s.id));
 function renderTasks() {
@@ -423,6 +428,20 @@ function renderBoard() {
     ${T.students.map(st => `<tr><td><b>${esc(st.name)}</b></td>${summary(progOf(st.id)).map(x => `<td class="tu-num">${x.v}<small>/${x.max}</small></td>`).join('')}${exs.map(ex => cell(ex, st)).join('')}</tr>`).join('')}
   </tbody></table></div><p class="tu-small">Estrelas: de 1 a 3 por atividade. Clique numa resposta para abrir.</p>`;
   box.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { const sub = T.subs.find(x => x.id === b.dataset.sub); openReview(T.exercises.find(e => e.id === sub.eid), sub); });
+}
+function renderOpts() {
+  const box = $('#tuTab'), on = !!T.user.shortVideo;
+  box.innerHTML = `<div class="tu-card tu-ops"><label class="tu-chk"><input type="checkbox" id="tuShortV" ${on ? 'checked' : ''}> <b>Vídeo no curto-circuito</b></label>
+    <p class="tu-small">Quando um circuito entra em curto, o vídeo aparece na tela e some sozinho no fim. Vale para você e para todos os alunos com login. Quem já está com o site aberto recebe a mudança ao recarregar a página.</p>
+    <div class="tu-row"><button class="ibtn" id="tuShortT">${ICO.eye}Ver o vídeo</button></div></div>`;
+  const c = $('#tuShortV');
+  c.onchange = async () => {
+    const v = c.checked; c.disabled = true;
+    try { await T.api.saveShortVideo(v, T.students); T.user.shortVideo = v; ligarVideoCurto(v); toastTop(v ? 'Vídeo no curto-circuito ligado.' : 'Vídeo no curto-circuito desligado.'); }
+    catch (e) { console.warn(e); await refresh(); toastTop('Não consegui salvar: ' + e.message); }
+    if (cur === 'prof' && profView === 'list' && profTab === 'opts') renderOpts();
+  };
+  $('#tuShortT').onclick = () => tocarVideoCurto(tocou => { if (!tocou) toastTop('O vídeo não tocou. Confira a internet e se o YouTube está liberado nesta rede.'); });
 }
 function printCards() {
   const site = location.href.split('#')[0];

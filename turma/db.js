@@ -1,7 +1,7 @@
 /* Oficina Faísca — camada de dados da Turma.
    Dois "back-ends" com a mesma interface:
    - Firebase (Authentication + Firestore, plano gratuito), quando turma/config.js tem apiKey;
-   - Modo de teste (tudo no localStorage deste navegador), quando não tem.
+   - Modo de teste (tudo no localStorage deste navegador), quando não tem ou quando o endereço termina em ?teste.
 
    Coleções no Firestore (ver firestore.rules):
      teachers/{uid}      perfil do professor (só o e-mail de professor definido nas regras)
@@ -131,7 +131,7 @@ async function firebaseBackend() {
       }
       if (!cr) throw new DbError('Não consegui criar um usuário livre. Tente outro nome.');
       await AU.signOut(sAuth);
-      const s = { name: name.trim(), login, pin, created: Date.now() };
+      const s = { name: name.trim(), login, pin, created: Date.now(), shortVideo: !!profile.shortVideo };
       await setDoc(doc(db, 'students', cr.user.uid), s);
       return Object.assign({ id: cr.user.uid }, s);
     }),
@@ -156,6 +156,14 @@ async function firebaseBackend() {
       await deleteDoc(doc(db, 'progress', st.id)).catch(() => {});
       await deleteDoc(doc(db, 'students', st.id));
     }),
+    /* ---- professor: opção "vídeo no curto-circuito" ----
+       Vale o que está no perfil do professor; cada aluno recebe uma cópia no próprio perfil (é o que ele pode ler). */
+    saveShortVideo: wrap(async (on, students) => {
+      await updateDoc(doc(db, 'teachers', profile.uid), { shortVideo: on });
+      profile.shortVideo = on;
+      await Promise.all(students.filter(s => !!s.shortVideo !== on).map(async s => { await updateDoc(doc(db, 'students', s.id), { shortVideo: on }); s.shortVideo = on; }));
+    }),
+    loadShortVideo: wrap(async () => { const d = await getDoc(doc(db, profile.role === 'teacher' ? 'teachers' : 'students', profile.uid)); return !!(d.exists() && d.data().shortVideo); }),
     listProgress: wrap(async () => all(collection(db, 'progress'))),
 
     /* ---- tarefas ---- */
@@ -257,7 +265,7 @@ function demoBackend() {
       while (findUser(studentEmail(login))) login = b + (n++);
       const u = uid(), pin = pickPin(pass);
       D.users[u] = { email: studentEmail(login), pass: pin };
-      D.students[u] = { name: name.trim(), login, pin, created: Date.now() }; persist();
+      D.students[u] = { name: name.trim(), login, pin, created: Date.now(), shortVideo: !!profile.shortVideo }; persist();
       return Object.assign({ id: u }, D.students[u]);
     },
     async newPin(st, pass) { const pin = pickPin(pass); D.users[st.id].pass = pin; D.students[st.id].pin = pin; persist(); return pin; },
@@ -266,6 +274,11 @@ function demoBackend() {
       delete D.students[st.id]; delete D.users[st.id]; delete D.progress[st.id];
       Object.keys(D.submissions).forEach(k => { if (D.submissions[k].sid === st.id) delete D.submissions[k]; }); persist();
     },
+    async saveShortVideo(on, students) {
+      D.teachers[profile.uid].shortVideo = profile.shortVideo = on;
+      students.forEach(s => { D.students[s.id].shortVideo = s.shortVideo = on; }); persist();
+    },
+    async loadShortVideo() { const p = prof(profile.uid); return !!(p && p.shortVideo); },
     async listProgress() { return list(D.progress); },
     async listExercises() {
       return profile.role === 'teacher' ? list(D.exercises) : list(D.exercises, e => e.toAll || (e.to || []).includes(profile.uid));
@@ -295,7 +308,8 @@ function demoBackend() {
 }
 
 export async function connect() {
-  if (firebaseConfig && firebaseConfig.apiKey) {
+  const teste = new URLSearchParams(location.search).has('teste');
+  if (firebaseConfig && firebaseConfig.apiKey && !teste) {
     try { return await firebaseBackend(); }
     catch (e) { console.error('Firebase não carregou', e); throw new DbError('Não consegui carregar o sistema de login. Verifique a internet.'); }
   }
